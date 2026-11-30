@@ -65,6 +65,17 @@
       display: none;
       border: 1.5px solid currentColor;
     }
+    .coin-badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 193, 7, 0.2);
+      border: 1.5px solid #ffb300;
+      color: #b26a00;
+    }
+    body.night .coin-badge, body.meteor-mode .coin-badge {
+      color: #ffd54f;
+      border-color: #ffd54f;
+    }
     .auth-btn {
       padding: 5px 10px;
       font-family: inherit;
@@ -86,7 +97,6 @@
       background: #e8eaed;
       color: #202124;
     }
-    /* 外掛密技輸入框區塊 */
     #cheat-code-box {
       display: flex;
       align-items: center;
@@ -111,7 +121,7 @@
       opacity: 0.55;
     }
     #cheat-fly-btn {
-      display: none; /* 輸入 fly 解鎖前隱藏 */
+      display: none;
       border-color: #ff6d00;
       color: #e65100;
     }
@@ -304,14 +314,13 @@
       <span id="user-status-text">☁️ 訪客模式</span>
       <span>｜暱稱：<b id="current-player-name">無名氏</b></span>
       <button id="edit-name-btn" class="auth-btn">✏️ 改名</button>
+      <span class="coin-badge">🪙 總金幣：<b id="total-coins-display">0</b></span>
     </div>
     <div id="bar-actions">
-      <!-- 外掛密技輸入框 -->
       <div id="cheat-code-box">
         <input type="text" id="cheat-code-input" maxlength="12" placeholder="輸入外掛碼" autocomplete="off">
         <button id="cheat-unlock-btn" class="auth-btn">🔓 解鎖</button>
       </div>
-      <!-- 輸入 fly 解鎖後才會顯示的起飛按鈕 -->
       <button id="cheat-fly-btn" class="auth-btn" title="按下開啟超音速噴射暴衝 10 秒，但本局成績將無法登上排行榜">🚀 噴射暴衝 10s [F]</button>
       <button id="google-login-btn" class="auth-btn">🔑 Google 登入同步</button>
       <button id="google-logout-btn" class="auth-btn" style="display: none;">登出</button>
@@ -324,8 +333,9 @@
     <div id="controls-info" class="panel-box">
       <h4>🎮 操作與特色玩法</h4>
       <p>• [Space] / [↑] / 點擊：跳躍 / 重來 ｜ [↓] 按住：蹲下閃避</p>
+      <p>• <b>🪙 生存金幣獎勵</b>：存活每滿 <b>1 秒自動獲得 +10 金幣</b>（自動累積並雲端同步）</p>
       <p>• <b>極限擦身</b>：貼近障礙起跳觸發 COMBO ｜ <b>流星許願</b>：流星雨跳躍 +50 分</p>
-      <p>• <b>🚀 外掛密技</b>：上方輸入密碼 解鎖起飛外掛，按 <b>[F]</b> 暴衝 10 秒（<b>使用後當局不上榜</b>）</p>
+      <p>• <b>🚀 外掛密技</b>：上方輸入 <b>fly</b> 解鎖起飛外掛，按 <b>[F]</b> 暴衝 10 秒（<b>使用後當局不上榜</b>）</p>
       
       <h4 style="margin-top: 10px;">
         <span>🦖 恐龍造型衣櫃（達成條件解鎖）</span>
@@ -411,13 +421,13 @@
   const userAvatar = document.getElementById('user-avatar');
   const userStatusText = document.getElementById('user-status-text');
   const currentPlayerNameEl = document.getElementById('current-player-name');
+  const totalCoinsDisplayEl = document.getElementById('total-coins-display');
   const editNameBtn = document.getElementById('edit-name-btn');
   const renameModal = document.getElementById('rename-modal');
   const renameInput = document.getElementById('rename-input');
   const saveRenameBtn = document.getElementById('save-rename-btn');
   const cancelRenameBtn = document.getElementById('cancel-rename-btn');
 
-  // 外掛密技輸入框與按鈕
   const cheatCodeBox = document.getElementById('cheat-code-box');
   const cheatCodeInput = document.getElementById('cheat-code-input');
   const cheatUnlockBtn = document.getElementById('cheat-unlock-btn');
@@ -434,9 +444,59 @@
   let frameCount = 0;
 
   // ==========================================
+  // 🪙 1 秒 10 個金幣獎勵系統
+  // ==========================================
+  let runCoins = 0;                 // 本局獲得的金幣數
+  let lastCoinRewardTime = 0;       // 上次發放金幣的時間戳 (ms)
+  let coinParticles = [];           // 噴出金幣視覺粒子
+
+  function spawnCoinParticles(x, y) {
+    for (let i = 0; i < 3; i++) {
+      coinParticles.push({
+        x: x + 18 + (i - 1) * 10,
+        y: y - 4,
+        vx: (i - 1) * 1.4 + (Math.random() - 0.5) * 0.8,
+        vy: -3.2 - Math.random() * 1.4,
+        gravity: 0.16,
+        spin: Math.random() * Math.PI,
+        life: 1.0
+      });
+    }
+  }
+
+  function updateCoinDisplay() {
+    totalCoinsDisplayEl.textContent = (stats.totalCoins || 0).toLocaleString();
+  }
+
+  function processSecondCoinReward() {
+    if (gameState !== 'PLAYING') return;
+    const now = Date.now();
+    if (lastCoinRewardTime === 0) {
+      lastCoinRewardTime = now;
+      return;
+    }
+
+    const elapsed = now - lastCoinRewardTime;
+    if (elapsed >= 1000) {
+      const secondsPassed = Math.floor(elapsed / 1000);
+      const earned = secondsPassed * 10;
+      lastCoinRewardTime += secondsPassed * 1000;
+
+      runCoins += earned;
+      stats.totalCoins = (stats.totalCoins || 0) + earned;
+      updateCoinDisplay();
+      saveStats();
+
+      playCoinSound();
+      spawnCoinParticles(dino.x, dino.y);
+      spawnFloatingText(`🪙 +${earned} 金幣`, dino.x + 8, dino.y - 16, '#ffd54f');
+    }
+  }
+
+  // ==========================================
   // 外掛「密技解鎖 + 超音速噴射暴衝」系統
   // ==========================================
-  let isFlyCheatUnlocked = false; // 是否已輸入 fly 解鎖外掛
+  let isFlyCheatUnlocked = false;
   let isFlyingCheat = false;
   let flyEndTime = 0;
   let landingGraceEndTime = 0;
@@ -460,7 +520,7 @@
       updateCheatButtonUI();
       showToast('🔓 起飛外掛已解鎖！遊戲中按 [F] 或按鈕起飛（使用後本局不上榜）');
     } else {
-      showToast('❌ 外掛碼錯誤！不告訴你提示，自己想，哈哈！');
+      showToast('❌ 外掛碼錯誤！提示：輸入 fly');
       cheatCodeInput.value = '';
       cheatCodeInput.focus();
     }
@@ -473,7 +533,7 @@
   });
 
   cheatCodeInput.addEventListener('keydown', (e) => {
-    e.stopPropagation(); // 防止輸入文字時觸發遊戲按鍵
+    e.stopPropagation();
     if (e.key === 'Enter') {
       e.preventDefault();
       tryUnlockFlyCheat();
@@ -553,10 +613,11 @@
   });
 
   // ==========================================
-  // 1. 玩家名稱管理 & 10 款造型存檔系統
+  // 1. 玩家名稱管理、金幣存檔 & 10 款造型系統
   // ==========================================
   const defaultStats = {
     customName: localStorage.getItem('pixel_runner_username') || '',
+    totalCoins: 0,
     totalScore: 0,
     totalNearMiss: 0,
     maxSingleScore: 0,
@@ -571,6 +632,7 @@
 
   let savedRaw = JSON.parse(localStorage.getItem('dino_stats_v1')) || {};
   let stats = { ...defaultStats, ...savedRaw };
+  updateCoinDisplay();
 
   function getActivePlayerName() {
     if (stats.customName && stats.customName.trim() !== '') {
@@ -695,12 +757,14 @@
   function saveStats() {
     localStorage.setItem('dino_stats_v1', JSON.stringify(stats));
     updateSkinButtonsUI();
+    updateCoinDisplay();
 
     if (currentUser) {
       const userStatsRef = ref(db, `users/${currentUser.uid}/stats`);
       set(userStatsRef, {
         ...stats,
         totalScore: Math.floor(stats.totalScore),
+        totalCoins: Math.floor(stats.totalCoins || 0),
         displayName: getActivePlayerName(),
         updatedAt: Date.now()
       }).catch(err => console.error('雲端存檔失敗:', err));
@@ -723,6 +787,7 @@
 
         stats = {
           customName: resolvedName,
+          totalCoins: Math.max(stats.totalCoins || 0, cloudData.totalCoins || 0),
           totalScore: Math.max(stats.totalScore, cloudData.totalScore || 0),
           totalNearMiss: Math.max(stats.totalNearMiss, cloudData.totalNearMiss || 0),
           maxSingleScore: Math.max(stats.maxSingleScore, cloudData.maxSingleScore || 0),
@@ -744,6 +809,7 @@
         localStorage.setItem('pixel_runner_username', stats.customName);
       }
       updatePlayerNameDisplay();
+      updateCoinDisplay();
       checkAchievements(stats.maxSingleScore);
       saveStats();
       showToast(`☁️ 已同步 ${getActivePlayerName()} 的雲端存檔！`);
@@ -945,7 +1011,7 @@
   }
 
   // ==========================================
-  // 雙層視差背景：每 100 分出現一座世界地標 + 一般大樓
+  // 雙層視差背景
   // ==========================================
   const groundOffset = 210;
 
@@ -1207,7 +1273,7 @@
   }
 
   // ==========================================
-  // 音效系統
+  // 音效系統（新增清脆吃金幣音效）
   // ==========================================
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   function playSound(freq, type, duration, gainVal = 0.08) {
@@ -1228,6 +1294,12 @@
   function playHitSound() { playSound(150, 'sawtooth', 0.25); }
   function playScoreSound() { playSound(850, 'sine', 0.15); }
   function playNearMissSound() { playSound(660, 'triangle', 0.12, 0.1); }
+
+  function playCoinSound() {
+    // 經典雙音階清脆吃金幣音效 (B5 -> E6)
+    playSound(988, 'sine', 0.08, 0.07);
+    setTimeout(() => playSound(1319, 'sine', 0.18, 0.07), 65);
+  }
 
   function playCheatFlySound() {
     if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -1257,7 +1329,7 @@
   }
 
   // ==========================================
-  // 2. 恐龍物件（10 款造型 + 超音速俯衝噴射特效）
+  // 2. 恐龍物件
   // ==========================================
   let nearMissCombo = 0;
 
@@ -1713,11 +1785,14 @@
 
   function resetGame() {
     score = 0;
+    runCoins = 0;
+    lastCoinRewardTime = Date.now();
     currentSpeed = initialSpeed;
     obstacles = [];
     volcanoMeteors = [];
     shootingStars = [];
     floatingTexts = [];
+    coinParticles = [];
     jetParticles = [];
     sonicRings = [];
     speedLines = [];
@@ -1819,7 +1894,7 @@
     saveStats();
 
     if (usedCheatThisRun) {
-      showToast('🚫 本局使用過噴射暴衝，成績不列入排行榜');
+      showToast(`🚫 本局使用過噴射外掛不上榜（獲得 🪙 ${runCoins} 金幣）`);
       return;
     }
 
@@ -1870,6 +1945,9 @@
     }
 
     if (gameState === 'PLAYING') {
+      // 每 1 秒發放 10 金幣
+      processSecondCoinReward();
+
       const currentScoreInt = Math.floor(score);
       const baseSpeed = Math.min(initialSpeed + currentScoreInt * 0.008, maxSpeed);
       currentSpeed = baseSpeed * boostMultiplier;
@@ -2009,6 +2087,17 @@
           obstacles.splice(i, 1);
         }
       }
+    }
+
+    // 更新旋轉金幣粒子
+    for (let i = coinParticles.length - 1; i >= 0; i--) {
+      const cp = coinParticles[i];
+      cp.x += cp.vx;
+      cp.y += cp.vy;
+      cp.vy += cp.gravity;
+      cp.spin += 0.35;
+      cp.life -= 0.025;
+      if (cp.life <= 0) coinParticles.splice(i, 1);
     }
 
     for (let i = jetParticles.length - 1; i >= 0; i--) {
@@ -2153,6 +2242,19 @@
     });
 
     dino.draw();
+
+    // 繪製噴出的旋轉像素金幣
+    coinParticles.forEach(cp => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, cp.life);
+      const w = Math.max(2, Math.abs(Math.cos(cp.spin)) * 8);
+      ctx.fillStyle = '#ffd54f';
+      ctx.fillRect(cp.x - w / 2, cp.y - 4, w, 8);
+      ctx.fillStyle = '#ff8f00';
+      ctx.fillRect(cp.x - w / 4, cp.y - 2, Math.max(1, w / 2), 4);
+      ctx.restore();
+    });
+
     obstacles.forEach(obs => {
       if (obs.type === 'CACTUS') drawCactus(obs);
       else drawBird(obs);
@@ -2167,12 +2269,18 @@
       ctx.restore();
     });
 
+    // 右上角顯示最高分、當前分數與本局金幣數
     ctx.fillStyle = themeColor;
     ctx.font = '700 18px "Courier New", monospace';
     const displayScore = String(Math.floor(score)).padStart(5, '0');
     const displayHigh = String(Math.floor(highScore)).padStart(5, '0');
-    ctx.fillText(`HI ${displayHigh}  ${displayScore}`, canvas.width - 190, 35);
+    ctx.fillText(`HI ${displayHigh}  ${displayScore}`, canvas.width - 190, 32);
 
+    ctx.fillStyle = isNight ? '#ffd54f' : '#d48806';
+    ctx.font = 'bold 13px "Courier New", monospace';
+    ctx.fillText(`🪙 本局 +${runCoins}  (總計 ${stats.totalCoins || 0})`, canvas.width - 210, 52);
+
+    ctx.fillStyle = themeColor;
     ctx.font = 'bold 12px "Courier New", monospace';
     const weatherLabels = {
       CLEAR: '☀️ 晴朗城市',
