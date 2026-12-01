@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>沙沙dino jump game</title>
+  <title>沙沙dino jump game 🎮 採礦恐龍鑽地版</title>
   <style>
     * {
       box-sizing: border-box;
@@ -97,6 +97,24 @@
       background: #e8eaed;
       color: #202124;
     }
+    .auth-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    /* 採礦恐龍鑽地技能按鈕 */
+    #miner-dig-btn {
+      display: none;
+      border-color: #f57f17;
+      color: #e65100;
+    }
+    body.night #miner-dig-btn, body.meteor-mode #miner-dig-btn {
+      border-color: #ffd54f;
+      color: #ffd54f;
+    }
+    #miner-dig-btn:hover:not(:disabled) {
+      background: #f57f17 !important;
+      color: #fff !important;
+    }
     #cheat-code-box {
       display: flex;
       align-items: center;
@@ -132,10 +150,6 @@
     #cheat-fly-btn:hover:not(:disabled) {
       background: #ff6d00 !important;
       color: #fff !important;
-    }
-    #cheat-fly-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
     }
     canvas {
       background-color: transparent;
@@ -317,6 +331,8 @@
       <span class="coin-badge">🪙 總金幣：<b id="total-coins-display">0</b></span>
     </div>
     <div id="bar-actions">
+      <!-- 採礦恐龍專屬鑽地技能按鈕 -->
+      <button id="miner-dig-btn" class="auth-btn" title="採礦恐龍專屬技能：鑽入地底無敵 5 秒（冷卻 30 秒）">⛏️ 鑽地 5s [E]</button>
       <div id="cheat-code-box">
         <input type="text" id="cheat-code-input" maxlength="12" placeholder="輸入外掛碼" autocomplete="off">
         <button id="cheat-unlock-btn" class="auth-btn">🔓 解鎖</button>
@@ -333,13 +349,13 @@
     <div id="controls-info" class="panel-box">
       <h4>🎮 操作與特色玩法</h4>
       <p>• [Space] / [↑] / 點擊：跳躍 / 重來 ｜ [↓] 按住：蹲下閃避</p>
-      <p>• <b>🪙 生存金幣獎勵</b>：存活每滿 <b>1 秒自動獲得 +10 金幣</b>（自動累積並雲端同步）</p>
-      <p>• <b>極限擦身</b>：貼近障礙起跳觸發 COMBO ｜ <b>流星許願</b>：流星雨跳躍 +50 分</p>
-      <p>• <b>🚀 外掛密技</b>：上方輸入 <b>fly</b> 解鎖起飛外掛，按 <b>[F]</b> 暴衝 10 秒（<b>使用後當局不上榜</b>）</p>
+      <p>• <b>🪙 生存金幣獎勵</b>：存活每滿 <b>1 秒自動獲得 +10 金幣</b>（用於解鎖特殊造型）</p>
+      <p>• <b>⛏️ 採礦恐龍技能</b>：累積 <b>3000 金幣</b>解鎖！裝備後按 <b>[E]</b> 鑽地無敵 <b>5 秒</b>（冷卻 30 秒，破土震碎障礙）</p>
+      <p>• <b>極限擦身</b>：貼近障礙起跳觸發 COMBO ｜ <b>🚀 外掛碼</b>：輸入 <b>fly</b> 解鎖（使用不上榜）</p>
       
       <h4 style="margin-top: 10px;">
         <span>🦖 恐龍造型衣櫃（達成條件解鎖）</span>
-        <span id="skin-progress-text" style="font-size: 12px;">1 / 10</span>
+        <span id="skin-progress-text" style="font-size: 12px;">1 / 11</span>
       </h4>
       <div id="skin-selector">
         <button class="skin-btn unlocked active" data-skin="DEFAULT">🦖 經典恐龍</button>
@@ -351,6 +367,7 @@
         <button class="skin-btn" data-skin="COMBO_KING" title="單場達成 3 連擊擦身 (COMBO x3) 解鎖">🔒 烈焰疾風龍</button>
         <button class="skin-btn" data-skin="ASTRONAUT" title="單場突破 1000 分（挺過火山隕石）解鎖">🔒 太空人恐龍</button>
         <button class="skin-btn" data-skin="CYBER" title="累積總分達 3000 分解鎖">🔒 機械暴龍</button>
+        <button class="skin-btn" data-skin="MINER" title="累積金幣達 3000 枚解鎖（按 [E] 鑽地 5 秒，冷卻 30 秒）">🔒 採礦恐龍 (3000🪙)</button>
         <button class="skin-btn" data-skin="GOLDEN" title="累積遊玩達 15 場或總分 8000 分解鎖">🔒 黃金傳說龍</button>
       </div>
     </div>
@@ -428,6 +445,7 @@
   const saveRenameBtn = document.getElementById('save-rename-btn');
   const cancelRenameBtn = document.getElementById('cancel-rename-btn');
 
+  const minerDigBtn = document.getElementById('miner-dig-btn');
   const cheatCodeBox = document.getElementById('cheat-code-box');
   const cheatCodeInput = document.getElementById('cheat-code-input');
   const cheatUnlockBtn = document.getElementById('cheat-unlock-btn');
@@ -444,25 +462,10 @@
   let frameCount = 0;
 
   // ==========================================
-  // 🪙 1 秒 10 個金幣獎勵系統
+  // 🪙 1 秒 10 個金幣獎勵系統（已移除恐龍身上的視覺彈跳提示）
   // ==========================================
-  let runCoins = 0;                 // 本局獲得的金幣數
-  let lastCoinRewardTime = 0;       // 上次發放金幣的時間戳 (ms)
-  let coinParticles = [];           // 噴出金幣視覺粒子
-
-  function spawnCoinParticles(x, y) {
-    for (let i = 0; i < 3; i++) {
-      coinParticles.push({
-        x: x + 18 + (i - 1) * 10,
-        y: y - 4,
-        vx: (i - 1) * 1.4 + (Math.random() - 0.5) * 0.8,
-        vy: -3.2 - Math.random() * 1.4,
-        gravity: 0.16,
-        spin: Math.random() * Math.PI,
-        life: 1.0
-      });
-    }
-  }
+  let runCoins = 0;
+  let lastCoinRewardTime = 0;
 
   function updateCoinDisplay() {
     totalCoinsDisplayEl.textContent = (stats.totalCoins || 0).toLocaleString();
@@ -485,13 +488,123 @@
       runCoins += earned;
       stats.totalCoins = (stats.totalCoins || 0) + earned;
       updateCoinDisplay();
-      saveStats();
-
       playCoinSound();
-      spawnCoinParticles(dino.x, dino.y);
-      spawnFloatingText(`🪙 +${earned} 金幣`, dino.x + 8, dino.y - 16, '#ffd54f');
+      checkAchievements(Math.floor(score));
+      saveStats();
     }
   }
+
+  // ==========================================
+  // ⛏️ 採礦恐龍專屬技能：鑽地 5 秒（冷卻 30 秒 + 破土安全清障）
+  // ==========================================
+  const DIG_DURATION_MS = 5000;
+  const DIG_COOLDOWN_MS = 30000;
+  let isDigging = false;
+  let digEndTime = 0;
+  let digCooldownEndTime = 0;
+  let dirtParticles = [];
+
+  function spawnDirtParticles(x, y, count = 12) {
+    for (let i = 0; i < count; i++) {
+      dirtParticles.push({
+        x: x + 10 + Math.random() * 28,
+        y: y,
+        vx: (Math.random() - 0.5) * 6 - 1.5,
+        vy: -2.5 - Math.random() * 4.5,
+        gravity: 0.25,
+        size: 3 + Math.random() * 4,
+        life: 1.0,
+        color: ['#8d6e63', '#6d4c41', '#a1887f', '#ffd54f'][Math.floor(Math.random() * 4)]
+      });
+    }
+  }
+
+  function updateMinerButtonUI() {
+    if (stats.selectedSkin !== 'MINER') {
+      minerDigBtn.style.display = 'none';
+      return;
+    }
+    minerDigBtn.style.display = 'inline-block';
+
+    const now = Date.now();
+    if (isDigging) {
+      const remain = Math.max(0, (digEndTime - now) / 1000).toFixed(1);
+      minerDigBtn.textContent = `⛏️ 鑽地中 (${remain}s)`;
+      minerDigBtn.disabled = true;
+    } else if (gameState !== 'PLAYING') {
+      minerDigBtn.textContent = '⛏️ 鑽地 5s [E]';
+      minerDigBtn.disabled = true;
+    } else if (now < digCooldownEndTime) {
+      const cdRemain = Math.ceil((digCooldownEndTime - now) / 1000);
+      minerDigBtn.textContent = `⏳ 冷卻 (${cdRemain}s)`;
+      minerDigBtn.disabled = true;
+    } else {
+      minerDigBtn.textContent = '⛏️ 鑽地 5s [E]';
+      minerDigBtn.disabled = false;
+    }
+  }
+
+  function activateMinerDig() {
+    if (stats.selectedSkin !== 'MINER') return;
+    if (gameState !== 'PLAYING' || isModalOpen()) return;
+    if (isDigging || isFlyingCheat) return;
+
+    const now = Date.now();
+    if (now < digCooldownEndTime) {
+      const cdRemain = Math.ceil((digCooldownEndTime - now) / 1000);
+      showToast(`⏳ 鑽地技能冷卻中，還需 ${cdRemain} 秒`);
+      return;
+    }
+
+    isDigging = true;
+    digEndTime = now + DIG_DURATION_MS;
+    digCooldownEndTime = now + DIG_COOLDOWN_MS;
+    dino.isDucking = false;
+    dino.velocityY = 0;
+    dino.isGrounded = true;
+
+    screenShake = 8;
+    playDigSound();
+    spawnDirtParticles(dino.x, groundOffset, 22);
+    spawnFloatingText('⛏️ 地底鑽行 5 秒！', dino.x, 135, '#ffb300');
+    updateMinerButtonUI();
+  }
+
+  function finishMinerDigSafely() {
+    isDigging = false;
+    landingGraceEndTime = Date.now() + 1500; // 1.5 秒破土無敵保護
+
+    // 破土時自動震碎恐龍前方 420px 內的仙人掌與翼龍，避免出來地上時撞到仙人掌
+    let clearedCount = 0;
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const obs = obstacles[i];
+      if (obs.x > dino.x - 60 && obs.x < dino.x + 420) {
+        spawnDirtParticles(obs.x + obs.width / 2, obs.y + obs.height / 2, 10);
+        obstacles.splice(i, 1);
+        clearedCount++;
+      }
+    }
+
+    // 恐龍破土躍出地面
+    dino.y = 148;
+    dino.velocityY = -5.5;
+    dino.isGrounded = false;
+    screenShake = 10;
+    playDigSound();
+    spawnDirtParticles(dino.x, groundOffset, 24);
+    if (clearedCount > 0) {
+      spawnFloatingText(`💥 破土震碎 ${clearedCount} 個障礙！`, dino.x, 120, '#ffd54f');
+    } else {
+      spawnFloatingText('⛏️ 安全破土而出！', dino.x, 120, '#ffd54f');
+    }
+    updateMinerButtonUI();
+  }
+
+  minerDigBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    activateMinerDig();
+    minerDigBtn.blur();
+  });
 
   // ==========================================
   // 外掛「密技解鎖 + 超音速噴射暴衝」系統
@@ -591,6 +704,11 @@
     if (gameState !== 'PLAYING' || isModalOpen()) return;
     if (isFlyingCheat) return;
 
+    if (isDigging) {
+      isDigging = false;
+      updateMinerButtonUI();
+    }
+
     isFlyingCheat = true;
     usedCheatThisRun = true;
     flyEndTime = Date.now() + 10000;
@@ -613,7 +731,7 @@
   });
 
   // ==========================================
-  // 1. 玩家名稱管理、金幣存檔 & 10 款造型系統
+  // 1. 玩家名稱管理、金幣存檔 & 11 款造型系統
   // ==========================================
   const defaultStats = {
     customName: localStorage.getItem('pixel_runner_username') || '',
@@ -747,6 +865,11 @@
       condText: () => `累積3000分 (${Math.min(3000, Math.floor(stats.totalScore))}/3000)`,
       check: () => stats.totalScore >= 3000
     },
+    MINER: {
+      name: '⛏️ 採礦恐龍',
+      condText: () => `3000金幣 (${Math.min(3000, Math.floor(stats.totalCoins || 0))}/3000)`,
+      check: () => (stats.totalCoins || 0) >= 3000
+    },
     GOLDEN: {
       name: '👑 黃金傳說龍',
       condText: () => `15場或8000分 (${stats.gamesPlayed}/15場)`,
@@ -758,6 +881,7 @@
     localStorage.setItem('dino_stats_v1', JSON.stringify(stats));
     updateSkinButtonsUI();
     updateCoinDisplay();
+    updateMinerButtonUI();
 
     if (currentUser) {
       const userStatsRef = ref(db, `users/${currentUser.uid}/stats`);
@@ -930,7 +1054,9 @@
       const skin = btn.dataset.skin;
       if (stats.unlockedSkins.includes(skin)) {
         stats.selectedSkin = skin;
+        isDigging = false;
         saveStats();
+        updateMinerButtonUI();
       } else {
         showToast(`🔒 解鎖條件：${btn.title}`);
       }
@@ -940,6 +1066,7 @@
   checkAchievements(stats.maxSingleScore);
   updateSkinButtonsUI();
   updateCheatButtonUI();
+  updateMinerButtonUI();
 
   function isModalOpen() {
     return (
@@ -1273,7 +1400,7 @@
   }
 
   // ==========================================
-  // 音效系統（新增清脆吃金幣音效）
+  // 音效系統
   // ==========================================
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   function playSound(freq, type, duration, gainVal = 0.08) {
@@ -1296,9 +1423,13 @@
   function playNearMissSound() { playSound(660, 'triangle', 0.12, 0.1); }
 
   function playCoinSound() {
-    // 經典雙音階清脆吃金幣音效 (B5 -> E6)
-    playSound(988, 'sine', 0.08, 0.07);
-    setTimeout(() => playSound(1319, 'sine', 0.18, 0.07), 65);
+    playSound(988, 'sine', 0.08, 0.05);
+    setTimeout(() => playSound(1319, 'sine', 0.15, 0.05), 65);
+  }
+
+  function playDigSound() {
+    playSound(140, 'square', 0.12, 0.1);
+    setTimeout(() => playSound(100, 'sawtooth', 0.16, 0.1), 80);
   }
 
   function playCheatFlySound() {
@@ -1329,9 +1460,31 @@
   }
 
   // ==========================================
-  // 2. 恐龍物件
+  // 2. 恐龍物件（11 款造型含「採礦恐龍」安全帽＋十字鎬＋鑽地特效）
   // ==========================================
   let nearMissCombo = 0;
+
+  function drawMinerPickaxe(x, y, isSpinning = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (isSpinning) {
+      ctx.rotate(frameCount * 0.45);
+    } else {
+      ctx.rotate(-0.35 + Math.sin(frameCount * 0.18) * 0.15);
+    }
+    // 木柄
+    ctx.fillStyle = '#8d6e63';
+    ctx.fillRect(-2, -10, 3, 18);
+    // 精鋼十字鎬雙頭鎬刃
+    ctx.fillStyle = '#b0bec5';
+    ctx.fillRect(-10, -10, 19, 3);
+    ctx.fillRect(-12, -8, 3, 2);
+    ctx.fillRect(8, -8, 3, 2);
+    // 鎬頭反光亮點
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-8, -10, 6, 1);
+    ctx.restore();
+  }
 
   const dino = {
     x: 50,
@@ -1346,6 +1499,45 @@
     legFrame: 0,
     
     draw() {
+      // 地底鑽行狀態渲染：只露出安全帽尖端、滾動土堆與旋轉十字鎬
+      if (isDigging && gameState === 'PLAYING') {
+        ctx.save();
+        const remainMs = digEndTime - Date.now();
+        if (remainMs < 1200 && Math.floor(frameCount / 4) % 2 === 0) {
+          ctx.globalAlpha = 0.55;
+        }
+
+        const vibX = (Math.random() - 0.5) * 3;
+        const moundX = this.x + vibX;
+        const moundY = groundOffset;
+
+        // 地面隆起的滾動土堆
+        ctx.fillStyle = '#6d4c41';
+        ctx.fillRect(moundX + 4, moundY - 5, 42, 5);
+        ctx.fillRect(moundX + 10, moundY - 9, 30, 4);
+        ctx.fillStyle = '#8d6e63';
+        ctx.fillRect(moundX + 16, moundY - 12, 18, 3);
+
+        // 若隱若現的黃色安全帽頂與頭燈
+        const bobY = Math.sin(frameCount * 0.4) * 2;
+        ctx.fillStyle = '#ffd54f';
+        ctx.fillRect(moundX + 20, moundY - 15 + bobY, 12, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(moundX + 30, moundY - 14 + bobY, 3, 2);
+
+        // 高速旋轉挖掘的十字鎬
+        drawMinerPickaxe(moundX + 44, moundY - 8, true);
+
+        // 地下半透明剪影輪廓（提示玩家目前在地底無敵鑽行）
+        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = '#ffb300';
+        ctx.fillRect(moundX + 14, moundY + 4, 24, 18);
+        ctx.fillRect(moundX + 22, moundY + 2, 18, 10);
+
+        ctx.restore();
+        return;
+      }
+
       ctx.save();
 
       if (isFlyingCheat) {
@@ -1377,6 +1569,8 @@
         color = isNight ? '#ff6e40' : '#d84315';
       } else if (skin === 'ASTRONAUT') {
         color = isNight ? '#ffffff' : '#607d8b';
+      } else if (skin === 'MINER') {
+        color = isNight ? '#d7ccc8' : '#6d4c41';
       }
 
       const bgColor = weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7');
@@ -1427,6 +1621,13 @@
           ctx.fillStyle = '#ff1744';
           ctx.fillRect(this.x + 36, dy + 5, 20, 3);
           ctx.fillRect(this.x + 30, dy + 6, 6, 2);
+        } else if (skin === 'MINER') {
+          // 蹲下時的黃色安全帽
+          ctx.fillStyle = '#ffd54f';
+          ctx.fillRect(this.x + 35, dy + 1, 22, 3);
+          ctx.fillRect(this.x + 38, dy - 3, 16, 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(this.x + 52, dy - 2, 3, 3);
         }
 
         ctx.fillStyle = color;
@@ -1434,6 +1635,10 @@
           ctx.fillRect(this.x + 10, dy + 26, 4, 4);
         } else {
           ctx.fillRect(this.x + 32, dy + 26, 4, 4);
+        }
+
+        if (skin === 'MINER') {
+          drawMinerPickaxe(this.x + 34, dy + 16, false);
         }
       } else {
         const dx = this.x;
@@ -1499,6 +1704,17 @@
           ctx.fillRect(dx + 24, dy - 8, 3, 4);
           ctx.fillRect(dx + 30, dy - 9, 4, 5);
           ctx.fillRect(dx + 37, dy - 8, 3, 4);
+        } else if (skin === 'MINER') {
+          // 採礦恐龍：亮黃色工程安全帽 + 頭燈
+          ctx.fillStyle = '#ffd54f';
+          ctx.fillRect(dx + 20, dy - 3, 26, 3); // 帽簷
+          ctx.fillRect(dx + 23, dy - 8, 20, 5); // 帽身
+          ctx.fillRect(dx + 26, dy - 10, 14, 2); // 帽頂加強筋
+          ctx.fillStyle = '#ff8f00';
+          ctx.fillRect(dx + 23, dy - 5, 20, 1); // 帽帶陰影
+          // 安全帽頭燈
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(dx + 41, dy - 7, 3, 3);
         }
 
         ctx.fillStyle = color;
@@ -1517,6 +1733,11 @@
         } else if (skin === 'GOLDEN') {
           ctx.fillStyle = '#fff9c4';
           ctx.fillRect(dx + 16, dy + 19, 3, 3);
+        } else if (skin === 'MINER') {
+          // 採礦背包與手持正常十字鎬
+          ctx.fillStyle = '#ff8f00';
+          ctx.fillRect(dx + 5, dy + 16, 5, 11);
+          drawMinerPickaxe(dx + 33, dy + 24, false);
         }
 
         ctx.fillStyle = color;
@@ -1539,7 +1760,7 @@
       ctx.restore();
     },
     jump() {
-      if (isFlyingCheat) return;
+      if (isFlyingCheat || isDigging) return;
       if (this.isGrounded) {
         this.velocityY = this.jumpPower;
         this.isGrounded = false;
@@ -1563,6 +1784,30 @@
       }
     },
     update() {
+      // 採礦恐龍鑽地狀態更新
+      if (isDigging) {
+        const remainMs = digEndTime - Date.now();
+        if (remainMs <= 0) {
+          finishMinerDigSafely();
+        } else {
+          this.y = 164;
+          this.velocityY = 0;
+          this.isGrounded = true;
+          this.isDucking = false;
+
+          if (frameCount % 3 === 0) {
+            spawnDirtParticles(this.x, groundOffset, 2);
+          }
+          if (frameCount % 8 === 0) {
+            playSound(115 + Math.random() * 25, 'square', 0.06, 0.03);
+          }
+          updateMinerButtonUI();
+          return;
+        }
+      } else if (stats.selectedSkin === 'MINER') {
+        updateMinerButtonUI();
+      }
+
       if (isFlyingCheat) {
         const remainMs = flyEndTime - Date.now();
         if (remainMs <= 0) {
@@ -1751,6 +1996,10 @@
   window.addEventListener('keydown', (e) => {
     if (isModalOpen()) return;
 
+    if (e.code === 'KeyE' && gameState === 'PLAYING' && stats.selectedSkin === 'MINER') {
+      e.preventDefault();
+      activateMinerDig();
+    }
     if (e.code === 'KeyF' && gameState === 'PLAYING' && isFlyCheatUnlocked) {
       e.preventDefault();
       activateCheatFly();
@@ -1759,7 +2008,7 @@
       e.preventDefault();
       handlePrimaryAction();
     }
-    if (e.code === 'ArrowDown' && gameState === 'PLAYING' && !isFlyingCheat) {
+    if (e.code === 'ArrowDown' && gameState === 'PLAYING' && !isFlyingCheat && !isDigging) {
       dino.isDucking = true;
     }
   });
@@ -1792,7 +2041,7 @@
     volcanoMeteors = [];
     shootingStars = [];
     floatingTexts = [];
-    coinParticles = [];
+    dirtParticles = [];
     jetParticles = [];
     sonicRings = [];
     speedLines = [];
@@ -1800,6 +2049,10 @@
     nearMissCombo = 0;
     nextLandmarkScore = 100;
     pendingLandmark = false;
+
+    isDigging = false;
+    digEndTime = 0;
+    digCooldownEndTime = 0;
 
     isFlyingCheat = false;
     flyEndTime = 0;
@@ -1819,6 +2072,7 @@
     isNight = false;
     document.body.classList.remove('night', 'meteor-mode');
     updateCheatButtonUI();
+    updateMinerButtonUI();
   }
 
   function getDinoHitbox(dinoObj) {
@@ -1828,7 +2082,7 @@
   }
 
   function checkCollision(dinoObj, obs) {
-    if (isFlyingCheat || Date.now() < landingGraceEndTime) return false;
+    if (isFlyingCheat || isDigging || Date.now() < landingGraceEndTime) return false;
 
     const dinoHitbox = getDinoHitbox(dinoObj);
     const obsHitbox = obs.type === 'CACTUS'
@@ -1844,7 +2098,7 @@
   }
 
   function checkNearMiss(dinoObj, obs) {
-    if (isFlyingCheat) return;
+    if (isFlyingCheat || isDigging) return;
 
     const dinoHitbox = getDinoHitbox(dinoObj);
 
@@ -1884,8 +2138,10 @@
   function handleGameOver() {
     gameState = 'GAMEOVER';
     isFlyingCheat = false;
+    isDigging = false;
     boostMultiplier = 1.0;
     updateCheatButtonUI();
+    updateMinerButtonUI();
     playHitSound();
 
     stats.gamesPlayed++;
@@ -1945,7 +2201,6 @@
     }
 
     if (gameState === 'PLAYING') {
-      // 每 1 秒發放 10 金幣
       processSecondCoinReward();
 
       const currentScoreInt = Math.floor(score);
@@ -2038,7 +2293,7 @@
         m.x += m.vx - (isFlyingCheat ? currentSpeed * 0.4 : 0);
         m.y += m.vy;
 
-        if (!isFlyingCheat && Date.now() >= landingGraceEndTime) {
+        if (!isFlyingCheat && !isDigging && Date.now() >= landingGraceEndTime) {
           const dBox = getDinoHitbox(dino);
           if (
             m.x - 5 < dBox.x + dBox.width &&
@@ -2089,15 +2344,14 @@
       }
     }
 
-    // 更新旋轉金幣粒子
-    for (let i = coinParticles.length - 1; i >= 0; i--) {
-      const cp = coinParticles[i];
-      cp.x += cp.vx;
-      cp.y += cp.vy;
-      cp.vy += cp.gravity;
-      cp.spin += 0.35;
-      cp.life -= 0.025;
-      if (cp.life <= 0) coinParticles.splice(i, 1);
+    // 更新挖土碎石粒子
+    for (let i = dirtParticles.length - 1; i >= 0; i--) {
+      const dp = dirtParticles[i];
+      dp.x += dp.vx;
+      dp.y += dp.vy;
+      dp.vy += dp.gravity;
+      dp.life -= 0.03;
+      if (dp.life <= 0) dirtParticles.splice(i, 1);
     }
 
     for (let i = jetParticles.length - 1; i >= 0; i--) {
@@ -2243,15 +2497,12 @@
 
     dino.draw();
 
-    // 繪製噴出的旋轉像素金幣
-    coinParticles.forEach(cp => {
+    // 繪製挖土碎石噴濺粒子
+    dirtParticles.forEach(dp => {
       ctx.save();
-      ctx.globalAlpha = Math.max(0, cp.life);
-      const w = Math.max(2, Math.abs(Math.cos(cp.spin)) * 8);
-      ctx.fillStyle = '#ffd54f';
-      ctx.fillRect(cp.x - w / 2, cp.y - 4, w, 8);
-      ctx.fillStyle = '#ff8f00';
-      ctx.fillRect(cp.x - w / 4, cp.y - 2, Math.max(1, w / 2), 4);
+      ctx.globalAlpha = Math.max(0, dp.life);
+      ctx.fillStyle = dp.color;
+      ctx.fillRect(dp.x, dp.y, dp.size, dp.size);
       ctx.restore();
     });
 
@@ -2269,7 +2520,6 @@
       ctx.restore();
     });
 
-    // 右上角顯示最高分、當前分數與本局金幣數
     ctx.fillStyle = themeColor;
     ctx.font = '700 18px "Courier New", monospace';
     const displayScore = String(Math.floor(score)).padStart(5, '0');
@@ -2290,18 +2540,28 @@
     };
     ctx.fillText(weatherLabels[weather], 15, 25);
 
+    let infoLineY = 43;
     if (usedCheatThisRun) {
       ctx.fillStyle = '#ff5252';
-      ctx.fillText('🚫 已使用噴射外掛（本局不計入排行榜）', 15, 43);
+      ctx.fillText('🚫 已使用噴射外掛（本局不計入排行榜）', 15, infoLineY);
+      infoLineY += 16;
     }
     if (isFlyingCheat && gameState === 'PLAYING') {
       const remainRatio = Math.max(0, (flyEndTime - Date.now()) / 10000);
       ctx.fillStyle = 'rgba(255, 109, 0, 0.25)';
-      ctx.fillRect(15, 50, 150, 7);
+      ctx.fillRect(15, infoLineY - 8, 150, 7);
       ctx.fillStyle = '#ff6d00';
-      ctx.fillRect(15, 50, 150 * remainRatio, 7);
-      ctx.fillStyle = '#ff6d00';
-      ctx.fillText(`🔥 TURBO ${boostMultiplier.toFixed(1)}x`, 172, 57);
+      ctx.fillRect(15, infoLineY - 8, 150 * remainRatio, 7);
+      ctx.fillText(`🔥 TURBO ${boostMultiplier.toFixed(1)}x`, 172, infoLineY - 1);
+      infoLineY += 16;
+    }
+    if (isDigging && gameState === 'PLAYING') {
+      const digRatio = Math.max(0, (digEndTime - Date.now()) / DIG_DURATION_MS);
+      ctx.fillStyle = 'rgba(255, 179, 0, 0.25)';
+      ctx.fillRect(15, infoLineY - 8, 150, 7);
+      ctx.fillStyle = '#ffb300';
+      ctx.fillRect(15, infoLineY - 8, 150 * digRatio, 7);
+      ctx.fillText('⛏️ 地底無敵鑽行中', 172, infoLineY - 1);
     }
 
     ctx.fillStyle = themeColor;
