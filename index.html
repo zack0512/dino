@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>沙沙dino jump game 🎮</title>
+  <title>沙沙dino jump game 🎮 採礦恐龍 & 老師 & 導彈恐龍版</title>
   <style>
     * {
       box-sizing: border-box;
@@ -101,7 +101,7 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
-    /* 造型專屬主動技能按鈕（採礦恐龍 / 老師共用） */
+    /* 造型專屬主動技能按鈕（採礦恐龍 / 老師 / 導彈恐龍共用） */
     #skin-skill-btn {
       display: none;
       border-color: #f57f17;
@@ -366,13 +366,12 @@
     <div id="controls-info" class="panel-box">
       <h4>🎮 操作與特色玩法</h4>
       <p>• [Space] / [↑] / 點擊：跳躍 / 重來 ｜ [↓] 按住：蹲下閃避 ｜ <b>[E]</b>：發動造型專屬技能</p>
-      <p>• <b>🪙 生存金幣獎勵</b>：存活每滿 <b>1 秒自動獲得 +10 金幣</b>（可點擊商店造型花費金幣購買）</p>
-      <p>• <b>⛏️ 採礦恐龍 (3000🪙)</b>：鑽地無敵 5 秒（冷卻 30 秒，破土震碎障礙）</p>
-      <p>• <b>👩‍🏫 老師 (3000🪙)</b>：碎念不停 5 秒（冷卻 30 秒，全場速度減慢 2 倍）</p>
+      <p>• <b>🪙 生存金幣獎勵</b>：存活每滿 <b>1 秒自動獲得 +10 金幣</b>（點擊虛線造型可確認價格購買）</p>
+      <p>• <b>⛏️ 採礦恐龍</b>：鑽地無敵 5s ｜ <b>👩‍🏫 老師</b>：碎念減速 2 倍 5s ｜ <b>🚀 導彈恐龍</b>：導彈齊射炸飛敵人 5s</p>
       
       <h4 style="margin-top: 10px;">
         <span>🦖 恐龍造型衣櫃（達成條件或花費金幣購買）</span>
-        <span id="skin-progress-text" style="font-size: 12px;">1 / 12</span>
+        <span id="skin-progress-text" style="font-size: 12px;">1 / 13</span>
       </h4>
       <div id="skin-selector">
         <button class="skin-btn unlocked active" data-skin="DEFAULT">🦖 經典恐龍</button>
@@ -386,6 +385,7 @@
         <button class="skin-btn" data-skin="CYBER" title="累積總分達 3000 分解鎖">🔒 機械暴龍</button>
         <button class="skin-btn purchasable" data-skin="MINER" title="花費 3000 金幣購買（按 [E] 鑽地無敵 5 秒，冷卻 30 秒）">🪙 採礦恐龍 (3000)</button>
         <button class="skin-btn purchasable" data-skin="TEACHER" title="花費 3000 金幣購買（按 [E] 碎念不停 5 秒，速度變慢 2 倍，冷卻 30 秒）">🪙 老師 (3000)</button>
+        <button class="skin-btn purchasable" data-skin="MISSILE" title="花費 3000 金幣購買（按 [E] 發射導彈 5 秒，將小恐龍/仙人掌與鳥全部炸飛，冷卻 30 秒）">🪙 導彈恐龍 (3000)</button>
         <button class="skin-btn" data-skin="GOLDEN" title="累積遊玩達 15 場或總分 8000 分解鎖">🔒 黃金傳說龍</button>
       </div>
     </div>
@@ -531,7 +531,7 @@
   }
 
   // ==========================================
-  // ⚡ 造型主動技能系統（採礦恐龍：鑽地 5s / 老師：碎念不停 5s 減速 2 倍）
+  // ⚡ 造型主動技能系統（採礦恐龍 / 老師 / 導彈恐龍）
   // ==========================================
   const SKILL_DURATION_MS = 5000;
   const SKILL_COOLDOWN_MS = 30000;
@@ -556,6 +556,14 @@
     '課本翻開！',
     '講幾次了！'
   ];
+
+  // 導彈恐龍技能狀態
+  let isMissileBarrage = false;
+  let missileEndTime = 0;
+  let missileCooldownEndTime = 0;
+  let activeMissiles = [];
+  let blastedObstacles = [];
+  let explosionParticles = [];
 
   function spawnDirtParticles(x, y, count = 12) {
     for (let i = 0; i < count; i++) {
@@ -584,9 +592,76 @@
     });
   }
 
+  function spawnExplosion(x, y) {
+    screenShake = Math.max(screenShake, 9);
+    playExplosionSound();
+    for (let i = 0; i < 24; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 2 + Math.random() * 7;
+      explosionParticles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.5,
+        size: 3 + Math.random() * 5,
+        life: 1.0,
+        decay: 0.03 + Math.random() * 0.03,
+        color: ['#ff1744', '#ff9100', '#ffd54f', '#ffffff', '#616161'][Math.floor(Math.random() * 5)]
+      });
+    }
+  }
+
+  function launchHomingMissile(obs) {
+    obs.targetedByMissile = true;
+    playMissileLaunchSound();
+    const startX = dino.x + 8;
+    const startY = dino.isDucking && dino.isGrounded ? 186 : dino.y + 10;
+
+    // 背包發射火花
+    for (let i = 0; i < 8; i++) {
+      explosionParticles.push({
+        x: startX,
+        y: startY,
+        vx: -2 - Math.random() * 3,
+        vy: -2 - Math.random() * 3,
+        size: 2.5 + Math.random() * 2.5,
+        life: 0.8,
+        decay: 0.06,
+        color: ['#ffd54f', '#ff9100', '#e0e0e0'][Math.floor(Math.random() * 3)]
+      });
+    }
+
+    activeMissiles.push({
+      x: startX,
+      y: startY,
+      vx: 4,
+      vy: -6.5,
+      target: obs,
+      angle: -0.7
+    });
+  }
+
+  function blastObstacleSkyHigh(obs) {
+    spawnExplosion(obs.x + obs.width / 2, obs.y + obs.height / 2);
+    blastedObstacles.push({
+      type: obs.type,
+      count: obs.count || 1,
+      x: obs.x,
+      y: obs.y,
+      width: obs.width,
+      height: obs.height,
+      vx: 5 + Math.random() * 6,
+      vy: -11 - Math.random() * 4,
+      gravity: 0.42,
+      rotation: 0,
+      rotSpeed: (Math.random() > 0.5 ? 1 : -1) * (0.18 + Math.random() * 0.14)
+    });
+    spawnFloatingText('💥 BOOM! 炸飛!', obs.x, obs.y - 10, '#ff5252');
+  }
+
   function updateSkinSkillButtonUI() {
     const skin = stats.selectedSkin;
-    if (skin !== 'MINER' && skin !== 'TEACHER') {
+    if (skin !== 'MINER' && skin !== 'TEACHER' && skin !== 'MISSILE') {
       skinSkillBtn.style.display = 'none';
       return;
     }
@@ -623,6 +698,22 @@
         skinSkillBtn.disabled = true;
       } else {
         skinSkillBtn.textContent = '📢 碎念 5s [E]';
+        skinSkillBtn.disabled = false;
+      }
+    } else if (skin === 'MISSILE') {
+      if (isMissileBarrage) {
+        const remain = Math.max(0, (missileEndTime - now) / 1000).toFixed(1);
+        skinSkillBtn.textContent = `🚀 齊射中 (${remain}s)`;
+        skinSkillBtn.disabled = true;
+      } else if (gameState !== 'PLAYING') {
+        skinSkillBtn.textContent = '🚀 導彈齊射 5s [E]';
+        skinSkillBtn.disabled = true;
+      } else if (now < missileCooldownEndTime) {
+        const cdRemain = Math.ceil((missileCooldownEndTime - now) / 1000);
+        skinSkillBtn.textContent = `⏳ 冷卻 (${cdRemain}s)`;
+        skinSkillBtn.disabled = true;
+      } else {
+        skinSkillBtn.textContent = '🚀 導彈齊射 5s [E]';
         skinSkillBtn.disabled = false;
       }
     }
@@ -668,6 +759,21 @@
       spawnNagBubble(dino.x, dino.y);
       spawnFloatingText('📢 碎念不停！速度減慢 2 倍！', dino.x, 120, '#ab47bc');
       updateSkinSkillButtonUI();
+    } else if (skin === 'MISSILE') {
+      if (isMissileBarrage) return;
+      const now = Date.now();
+      if (now < missileCooldownEndTime) {
+        const cdRemain = Math.ceil((missileCooldownEndTime - now) / 1000);
+        showToast(`⏳ 導彈裝填冷卻中，還需 ${cdRemain} 秒`);
+        return;
+      }
+      isMissileBarrage = true;
+      missileEndTime = now + SKILL_DURATION_MS;
+      missileCooldownEndTime = now + SKILL_COOLDOWN_MS;
+
+      playMissileLaunchSound();
+      spawnFloatingText('🚀 按下發射鈕！導彈全自動鎖定！', dino.x, 115, '#ff5252');
+      updateSkinSkillButtonUI();
     }
   }
 
@@ -706,7 +812,7 @@
   });
 
   // ==========================================
-  // 秘密密技解鎖系統（已隱藏所有提示字眼）
+  // 秘密密技解鎖系統
   // ==========================================
   let isFlyCheatUnlocked = false;
   let isFlyingCheat = false;
@@ -830,7 +936,7 @@
   });
 
   // ==========================================
-  // 1. 玩家名稱管理、金幣商店購買確認 & 12 款造型系統
+  // 1. 玩家名稱管理、金幣商店購買確認 & 13 款造型系統
   // ==========================================
   const defaultStats = {
     customName: localStorage.getItem('pixel_runner_username') || '',
@@ -969,14 +1075,21 @@
       cost: 3000,
       skillDesc: '頭戴黃色安全帽與十字鎬，按 [E] 鑽地無敵 5 秒（冷卻 30 秒，破土震碎障礙）',
       condText: () => '🪙 採礦恐龍 (3000)',
-      check: () => false // 需透過點擊確認購買解鎖
+      check: () => false
     },
     TEACHER: {
       name: '👩‍🏫 老師',
       cost: 3000,
       skillDesc: '戴著學士帽與眼鏡，按 [E] 發動「碎念不停」5 秒（冷卻 30 秒，全場速度變慢 2 倍）',
       condText: () => '🪙 老師 (3000)',
-      check: () => false // 需透過點擊確認購買解鎖
+      check: () => false
+    },
+    MISSILE: {
+      name: '🚀 導彈恐龍',
+      cost: 3000,
+      skillDesc: '背著導彈包包、手持發射器按鈕，按 [E] 發動「導彈齊射」5 秒（冷卻 30 秒），自動發射追蹤導彈把所有小恐龍與鳥全部炸飛！',
+      condText: () => '🪙 導彈恐龍 (3000)',
+      check: () => false
     },
     GOLDEN: {
       name: '👑 黃金傳說龍',
@@ -1026,6 +1139,7 @@
     stats.selectedSkin = pendingBuySkinKey;
     isDigging = false;
     isNagging = false;
+    isMissileBarrage = false;
 
     buySkinModal.style.display = 'none';
     pendingBuySkinKey = null;
@@ -1226,10 +1340,10 @@
         stats.selectedSkin = skin;
         isDigging = false;
         isNagging = false;
+        isMissileBarrage = false;
         saveStats();
         updateSkinSkillButtonUI();
       } else if (cfg.cost) {
-        // 點擊需購買的造型，先跳出確認價錢及是否購買視窗
         openBuySkinModal(skin);
       } else {
         showToast(`🔒 解鎖條件：${btn.title}`);
@@ -1613,6 +1727,26 @@
     setTimeout(() => playSound(480, 'triangle', 0.09, 0.07), 150);
   }
 
+  function playMissileLaunchSound() {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(170, audioCtx.currentTime + 0.22);
+    gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.24);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.24);
+  }
+
+  function playExplosionSound() {
+    playSound(110, 'sawtooth', 0.22, 0.12);
+    setTimeout(() => playSound(75, 'square', 0.25, 0.1), 40);
+  }
+
   function playCheatFlySound() {
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const osc1 = audioCtx.createOscillator();
@@ -1641,7 +1775,7 @@
   }
 
   // ==========================================
-  // 2. 恐龍物件（12 款造型含「採礦恐龍」與「老師」）
+  // 2. 恐龍物件（13 款造型含「採礦恐龍」「老師」「導彈恐龍」）
   // ==========================================
   let nearMissCombo = 0;
 
@@ -1669,11 +1803,71 @@
     ctx.translate(x, y);
     const wave = isNagging ? Math.sin(frameCount * 0.55) * 0.55 : Math.sin(frameCount * 0.15) * 0.15;
     ctx.rotate(-0.55 + wave);
-    // 細長木質教鞭
     ctx.fillStyle = '#d7ccc8';
     ctx.fillRect(-1, -16, 2, 20);
     ctx.fillStyle = '#e53935';
     ctx.fillRect(-1, -18, 2, 3);
+    ctx.restore();
+  }
+
+  // 導彈恐龍：背著導彈包包 + 手持發射器按鈕
+  function drawMissileBackpackAndTrigger(x, y, isDuckingPose = false) {
+    ctx.save();
+    if (isDuckingPose) {
+      // 蹲下時的導彈背包（橫背在背部）
+      ctx.fillStyle = '#33691e';
+      ctx.fillRect(x + 8, y + 3, 20, 9);
+      ctx.fillStyle = '#558b2f';
+      ctx.fillRect(x + 10, y + 5, 16, 2);
+      // 露出的紅色導彈彈頭
+      ctx.fillStyle = '#e53935';
+      ctx.fillRect(x + 2, y + 4, 6, 3);
+      ctx.fillRect(x + 4, y + 8, 5, 3);
+      ctx.fillStyle = '#ffd54f';
+      ctx.fillRect(x + 6, y + 4, 2, 7);
+
+      // 手持遙控發射器
+      ctx.fillStyle = '#37474f';
+      ctx.fillRect(x + 34, y + 14, 7, 6);
+      ctx.fillStyle = '#90a4ae';
+      ctx.fillRect(x + 36, y + 10, 1, 4);
+      ctx.fillStyle = isMissileBarrage ? '#00e676' : '#ff1744';
+      ctx.fillRect(x + 36, y + 12, 3, 2);
+    } else {
+      // 站立時的軍綠色導彈背包
+      ctx.fillStyle = '#33691e';
+      ctx.fillRect(x + 1, y + 11, 10, 18);
+      ctx.fillStyle = '#558b2f';
+      ctx.fillRect(x + 3, y + 13, 6, 14);
+      // 背包固定綁帶
+      ctx.fillStyle = '#263238';
+      ctx.fillRect(x + 11, y + 15, 6, 2);
+      ctx.fillRect(x + 11, y + 23, 6, 2);
+
+      // 背包頂部露出的兩枚導彈彈頭（若未啟動齊射或正在裝填）
+      ctx.fillStyle = '#cfd8dc';
+      ctx.fillRect(x + 2, y + 7, 3, 4);
+      ctx.fillRect(x + 7, y + 7, 3, 4);
+      ctx.fillStyle = '#e53935';
+      ctx.fillRect(x + 2, y + 4, 3, 3);
+      ctx.fillRect(x + 7, y + 4, 3, 3);
+
+      // 手裡拿著的發射器遙控盒 + 天線 + 發射按鈕
+      ctx.fillStyle = '#37474f';
+      ctx.fillRect(x + 31, y + 19, 7, 8);
+      // 天線
+      ctx.fillStyle = '#90a4ae';
+      ctx.fillRect(x + 36, y + 13, 1, 6);
+      ctx.fillRect(x + 35, y + 12, 3, 1);
+      // 紅色發射按鈕（按下啟動時向下壓並亮綠/橘燈）
+      if (isMissileBarrage) {
+        ctx.fillStyle = '#ff9100';
+        ctx.fillRect(x + 32, y + 18, 4, 1);
+      } else {
+        ctx.fillStyle = '#ff1744';
+        ctx.fillRect(x + 32, y + 17, 4, 2);
+      }
+    }
     ctx.restore();
   }
 
@@ -1739,6 +1933,18 @@
         ctx.restore();
       }
 
+      // 導彈恐龍發動「導彈齊射」時的紅色雷達鎖定光圈
+      if (isMissileBarrage && gameState === 'PLAYING') {
+        const pulse = (frameCount % 20) / 20;
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 82, 82, ${0.8 * (1 - pulse)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(this.x + 22, this.y + 20, 18 + pulse * 30, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       if (isFlyingCheat) {
         const remainMs = flyEndTime - Date.now();
         if (remainMs < 1500 && Math.floor(frameCount / 4) % 2 === 0) {
@@ -1772,6 +1978,8 @@
         color = isNight ? '#d7ccc8' : '#6d4c41';
       } else if (skin === 'TEACHER') {
         color = isNight ? '#ce93d8' : '#4a148c';
+      } else if (skin === 'MISSILE') {
+        color = isNight ? '#a5d6a7' : '#3b5323';
       }
 
       const bgColor = weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7');
@@ -1829,7 +2037,6 @@
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(this.x + 52, dy - 2, 3, 3);
         } else if (skin === 'TEACHER') {
-          // 蹲下時的老師學士帽與眼鏡
           ctx.fillStyle = '#212121';
           ctx.fillRect(this.x + 34, dy + 1, 24, 2);
           ctx.fillRect(this.x + 39, dy - 2, 14, 3);
@@ -1837,6 +2044,10 @@
           ctx.fillRect(this.x + 35, dy + 3, 2, 4);
           ctx.fillStyle = '#111';
           ctx.fillRect(this.x + 48, dy + 5, 6, 4);
+        } else if (skin === 'MISSILE') {
+          // 蹲下時的戰術瞄準鏡
+          ctx.fillStyle = '#ff1744';
+          ctx.fillRect(this.x + 49, dy + 5, 5, 3);
         }
 
         ctx.fillStyle = color;
@@ -1850,6 +2061,8 @@
           drawMinerPickaxe(this.x + 34, dy + 16, false);
         } else if (skin === 'TEACHER') {
           drawTeacherPointer(this.x + 35, dy + 15);
+        } else if (skin === 'MISSILE') {
+          drawMissileBackpackAndTrigger(this.x, dy, true);
         }
       } else {
         const dx = this.x;
@@ -1859,7 +2072,6 @@
         if (isDead) {
           ctx.fillRect(dx + 26, dy + 14, 16, 3);
         } else if (skin === 'TEACHER' && isNagging) {
-          // 老師碎念時嘴巴一張一合
           if (Math.floor(frameCount / 4) % 2 === 0) {
             ctx.fillRect(dx + 26, dy + 14, 18, 4);
           } else {
@@ -1890,7 +2102,6 @@
           ctx.fillStyle = '#fff';
           ctx.fillRect(dx + 27, dy + 4, 3, 2);
         } else if (skin === 'TEACHER') {
-          // 老師黑框眼鏡
           ctx.fillStyle = '#111111';
           ctx.fillRect(dx + 24, dy + 3, 8, 6);
           ctx.fillStyle = '#ffffff';
@@ -1898,6 +2109,12 @@
           ctx.fillStyle = '#111111';
           ctx.fillRect(dx + 27, dy + 5, 2, 2);
           ctx.fillRect(dx + 32, dy + 5, 12, 2);
+        } else if (skin === 'MISSILE') {
+          // 導彈恐龍紅色瞄準目鏡
+          ctx.fillStyle = '#ff1744';
+          ctx.fillRect(dx + 25, dy + 3, 7, 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(dx + 27, dy + 4, 2, 2);
         } else {
           ctx.fillStyle = bgColor;
           ctx.fillRect(dx + 26, dy + 4, 3, 3);
@@ -1941,12 +2158,18 @@
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(dx + 41, dy - 7, 3, 3);
         } else if (skin === 'TEACHER') {
-          // 老師學士帽 + 金色流蘇
           ctx.fillStyle = '#212121';
-          ctx.fillRect(dx + 19, dy - 5, 28, 3); // 帽頂板
-          ctx.fillRect(dx + 24, dy - 2, 18, 3); // 帽身
+          ctx.fillRect(dx + 19, dy - 5, 28, 3);
+          ctx.fillRect(dx + 24, dy - 2, 18, 3);
           ctx.fillStyle = '#ffd54f';
-          ctx.fillRect(dx + 20, dy - 2, 2, 6);  // 流蘇垂墜
+          ctx.fillRect(dx + 20, dy - 2, 2, 6);
+        } else if (skin === 'MISSILE') {
+          // 軍綠色指揮官貝雷帽
+          ctx.fillStyle = '#1b5e20';
+          ctx.fillRect(dx + 21, dy - 3, 23, 3);
+          ctx.fillRect(dx + 22, dy - 6, 18, 3);
+          ctx.fillStyle = '#ffd54f';
+          ctx.fillRect(dx + 36, dy - 4, 3, 2);
         }
 
         ctx.fillStyle = color;
@@ -1970,10 +2193,11 @@
           ctx.fillRect(dx + 5, dy + 16, 5, 11);
           drawMinerPickaxe(dx + 33, dy + 24, false);
         } else if (skin === 'TEACHER') {
-          // 紅色領結與教鞭
           ctx.fillStyle = '#e53935';
           ctx.fillRect(dx + 25, dy + 17, 5, 4);
           drawTeacherPointer(dx + 33, dy + 24);
+        } else if (skin === 'MISSILE') {
+          drawMissileBackpackAndTrigger(dx, dy, false);
         }
 
         ctx.fillStyle = color;
@@ -2061,6 +2285,26 @@
         updateSkinSkillButtonUI();
       }
 
+      // 導彈恐龍「導彈齊射」狀態更新
+      if (isMissileBarrage) {
+        const remainMs = missileEndTime - Date.now();
+        if (remainMs <= 0) {
+          isMissileBarrage = false;
+          updateSkinSkillButtonUI();
+        } else {
+          // 自動鎖定場上所有尚未被鎖定的小恐龍/仙人掌與翼龍並發射導彈
+          for (let i = 0; i < obstacles.length; i++) {
+            const obs = obstacles[i];
+            if (!obs.targetedByMissile && obs.x > dino.x + 15 && obs.x < canvas.width + 10) {
+              launchHomingMissile(obs);
+            }
+          }
+          updateSkinSkillButtonUI();
+        }
+      } else if (stats.selectedSkin === 'MISSILE') {
+        updateSkinSkillButtonUI();
+      }
+
       if (isFlyingCheat) {
         const remainMs = flyEndTime - Date.now();
         if (remainMs <= 0) {
@@ -2144,7 +2388,8 @@
         type: 'CACTUS',
         count: count,
         nearMissChecked: false,
-        duckChecked: false
+        duckChecked: false,
+        targetedByMissile: false
       });
     } else {
       const birdY = Math.random() < 0.5 ? 125 : 160;
@@ -2156,7 +2401,8 @@
         type: 'BIRD',
         wingFrame: 0,
         nearMissChecked: false,
-        duckChecked: false
+        duckChecked: false,
+        targetedByMissile: false
       });
     }
   }
@@ -2190,6 +2436,29 @@
       ctx.fillRect(bx + 14, by + 18, 6, 10);
       ctx.fillRect(bx + 16, by + 26, 4, 4);
     }
+  }
+
+  function drawMissileObject(m) {
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.rotate(m.angle);
+
+    // 尾焰
+    ctx.fillStyle = frameCount % 2 === 0 ? '#ff6d00' : '#ffd54f';
+    ctx.fillRect(-15 - Math.random() * 5, -2, 7 + Math.random() * 5, 4);
+
+    // 導彈彈體
+    ctx.fillStyle = '#eceff1';
+    ctx.fillRect(-8, -3, 14, 6);
+    // 導彈尾翼
+    ctx.fillStyle = '#37474f';
+    ctx.fillRect(-9, -5, 4, 10);
+    // 紅色彈頭
+    ctx.fillStyle = '#ff1744';
+    ctx.fillRect(6, -3, 5, 6);
+    ctx.fillRect(11, -2, 3, 4);
+
+    ctx.restore();
   }
 
   function drawRestartIcon(x, y, themeColor, bgColor) {
@@ -2249,7 +2518,7 @@
   window.addEventListener('keydown', (e) => {
     if (isModalOpen()) return;
 
-    if (e.code === 'KeyE' && gameState === 'PLAYING' && (stats.selectedSkin === 'MINER' || stats.selectedSkin === 'TEACHER')) {
+    if (e.code === 'KeyE' && gameState === 'PLAYING' && (stats.selectedSkin === 'MINER' || stats.selectedSkin === 'TEACHER' || stats.selectedSkin === 'MISSILE')) {
       e.preventDefault();
       activateSelectedSkinSkill();
     }
@@ -2296,6 +2565,9 @@
     floatingTexts = [];
     dirtParticles = [];
     nagBubbles = [];
+    activeMissiles = [];
+    blastedObstacles = [];
+    explosionParticles = [];
     jetParticles = [];
     sonicRings = [];
     speedLines = [];
@@ -2311,6 +2583,10 @@
     isNagging = false;
     nagEndTime = 0;
     nagCooldownEndTime = 0;
+
+    isMissileBarrage = false;
+    missileEndTime = 0;
+    missileCooldownEndTime = 0;
 
     isFlyingCheat = false;
     flyEndTime = 0;
@@ -2398,6 +2674,7 @@
     isFlyingCheat = false;
     isDigging = false;
     isNagging = false;
+    isMissileBarrage = false;
     boostMultiplier = 1.0;
     updateCheatButtonUI();
     updateSkinSkillButtonUI();
@@ -2464,7 +2741,7 @@
 
       const currentScoreInt = Math.floor(score);
       const baseSpeed = Math.min(initialSpeed + currentScoreInt * 0.008, maxSpeed);
-      const nagSlowFactor = isNagging ? 0.5 : 1.0; // 老師碎念不停：速度減慢兩倍
+      const nagSlowFactor = isNagging ? 0.5 : 1.0;
       currentSpeed = baseSpeed * boostMultiplier * nagSlowFactor;
 
       const scoreGain = 0.15 * boostMultiplier * nagSlowFactor;
@@ -2602,6 +2879,93 @@
           obstacles.splice(i, 1);
         }
       }
+    }
+
+    // 更新追蹤導彈飛行與命中炸飛
+    for (let i = activeMissiles.length - 1; i >= 0; i--) {
+      const m = activeMissiles[i];
+      const targetIdx = obstacles.indexOf(m.target);
+
+      // 尾焰煙霧粒子
+      if (frameCount % 2 === 0) {
+        explosionParticles.push({
+          x: m.x - Math.cos(m.angle) * 10,
+          y: m.y - Math.sin(m.angle) * 10,
+          vx: -1 + (Math.random() - 0.5),
+          vy: (Math.random() - 0.5),
+          size: 3,
+          life: 0.6,
+          decay: 0.05,
+          color: '#cfd8dc'
+        });
+      }
+
+      if (targetIdx === -1) {
+        // 若目標已消失，導彈向前飛出畫面
+        m.x += 14;
+        m.y -= 2;
+        if (m.x > canvas.width + 50 || m.y < -30) {
+          activeMissiles.splice(i, 1);
+        }
+        continue;
+      }
+
+      const tx = m.target.x + m.target.width / 2;
+      const ty = m.target.y + m.target.height / 2;
+      const dx = tx - m.x;
+      const dy = ty - m.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 22) {
+        // 命中目標！把小恐龍/仙人掌與鳥全部炸飛！
+        const hitObs = obstacles[targetIdx];
+        obstacles.splice(targetIdx, 1);
+        blastObstacleSkyHigh(hitObs);
+        activeMissiles.splice(i, 1);
+      } else {
+        const desiredAngle = Math.atan2(dy, dx);
+        const speed = 15;
+        m.vx += (Math.cos(desiredAngle) * speed - m.vx) * 0.28;
+        m.vy += (Math.sin(desiredAngle) * speed - m.vy) * 0.28;
+        m.x += m.vx;
+        m.y += m.vy;
+        m.angle = Math.atan2(m.vy, m.vx);
+      }
+    }
+
+    // 更新被導彈炸飛的旋轉殘骸
+    for (let i = blastedObstacles.length - 1; i >= 0; i--) {
+      const bo = blastedObstacles[i];
+      bo.x += bo.vx;
+      bo.y += bo.vy;
+      bo.vy += bo.gravity;
+      bo.rotation += bo.rotSpeed;
+
+      if (frameCount % 2 === 0) {
+        explosionParticles.push({
+          x: bo.x + bo.width / 2,
+          y: bo.y + bo.height / 2,
+          vx: (Math.random() - 0.5) * 2,
+          vy: (Math.random() - 0.5) * 2,
+          size: 3.5,
+          life: 0.7,
+          decay: 0.04,
+          color: Math.random() > 0.4 ? '#ff9100' : '#757575'
+        });
+      }
+
+      if (bo.y > canvas.height + 80 || bo.x > canvas.width + 120) {
+        blastedObstacles.splice(i, 1);
+      }
+    }
+
+    // 更新爆炸與煙霧粒子
+    for (let i = explosionParticles.length - 1; i >= 0; i--) {
+      const ep = explosionParticles[i];
+      ep.x += ep.vx;
+      ep.y += ep.vy;
+      ep.life -= ep.decay;
+      if (ep.life <= 0) explosionParticles.splice(i, 1);
     }
 
     // 更新老師碎念氣泡
@@ -2800,6 +3164,46 @@
     obstacles.forEach(obs => {
       if (obs.type === 'CACTUS') drawCactus(obs);
       else drawBird(obs);
+
+      // 若被導彈鎖定，顯示紅色十字準星
+      if (obs.targetedByMissile) {
+        const cx = obs.x + obs.width / 2;
+        const cy = obs.y + obs.height / 2;
+        ctx.save();
+        ctx.strokeStyle = '#ff1744';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+        ctx.moveTo(cx - 16, cy);
+        ctx.lineTo(cx + 16, cy);
+        ctx.moveTo(cx, cy - 16);
+        ctx.lineTo(cx, cy + 16);
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+
+    // 繪製被導彈炸飛的仙人掌與鳥（旋轉飛天）
+    blastedObstacles.forEach(bo => {
+      ctx.save();
+      ctx.translate(bo.x + bo.width / 2, bo.y + bo.height / 2);
+      ctx.rotate(bo.rotation);
+      const localProxy = { ...bo, x: -bo.width / 2, y: -bo.height / 2 };
+      if (bo.type === 'CACTUS') drawCactus(localProxy);
+      else drawBird(localProxy);
+      ctx.restore();
+    });
+
+    // 繪製飛行中的追蹤導彈
+    activeMissiles.forEach(m => drawMissileObject(m));
+
+    // 繪製爆炸與煙霧粒子
+    explosionParticles.forEach(ep => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ep.life);
+      ctx.fillStyle = ep.color;
+      ctx.fillRect(ep.x, ep.y, ep.size, ep.size);
+      ctx.restore();
     });
 
     floatingTexts.forEach(ft => {
@@ -2857,6 +3261,15 @@
       ctx.fillStyle = '#ab47bc';
       ctx.fillRect(15, infoLineY - 8, 150 * nagRatio, 7);
       ctx.fillText('📢 碎念慢動作 0.5x', 172, infoLineY - 1);
+      infoLineY += 16;
+    }
+    if (isMissileBarrage && gameState === 'PLAYING') {
+      const missileRatio = Math.max(0, (missileEndTime - Date.now()) / SKILL_DURATION_MS);
+      ctx.fillStyle = 'rgba(255, 82, 82, 0.25)';
+      ctx.fillRect(15, infoLineY - 8, 150, 7);
+      ctx.fillStyle = '#ff5252';
+      ctx.fillRect(15, infoLineY - 8, 150 * missileRatio, 7);
+      ctx.fillText('🚀 導彈全自動齊射中', 172, infoLineY - 1);
     }
 
     ctx.fillStyle = themeColor;
