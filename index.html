@@ -102,7 +102,6 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
-    /* 每日簽到按鈕與紅點提示 */
     #open-checkin-btn {
       border-color: #2e7d32;
       color: #2e7d32;
@@ -485,7 +484,7 @@
       <h4>🎮 操作與特色玩法</h4>
       <p>• [Space] / [↑] / 點擊：跳躍 / 重來 ｜ [↓] 按住：蹲下閃避 ｜ <b>[E]</b>：發動造型專屬技能</p>
       <p>• <b>🪙 生存金幣獎勵</b>：存活每滿 <b>1 秒自動獲得 +10 金幣</b>（每日簽到第 7 天可免費解鎖紳士恐龍！）</p>
-      <p>• <b>⛏️ 採礦恐龍</b>：鑽地無敵 5s ｜ <b>👩‍🏫 老師</b>：碎念減速 2 倍 5s ｜ <b>🚀 導彈恐龍</b>：拋物線導彈炸飛敵人 5s</p>
+      <p>• <b>🎩 紳士恐龍</b>：專屬<b>二段跳</b> ｜ <b>⛏️ 採礦恐龍</b>：鑽地無敵 5s ｜ <b>👩‍🏫 老師</b>：碎念減速 2 倍 5s ｜ <b>🚀 導彈恐龍</b>：導彈炸飛敵人 5s</p>
       
       <h4 style="margin-top: 10px;">
         <span>🦖 恐龍造型衣櫃（達成條件、簽到或花費金幣購買）</span>
@@ -497,7 +496,7 @@
         <button class="skin-btn" data-skin="COOL" title="累計極限擦身 10 次解鎖">🔒 墨鏡酷龍</button>
         <button class="skin-btn" data-skin="WIZARD" title="在流星雨之夜許願跳躍 3 次解鎖">🔒 星辰法師龍</button>
         <button class="skin-btn" data-skin="RAIN_FROG" title="在雷雨天氣中累計跳躍 30 次解鎖">🔒 雨衣青蛙龍</button>
-        <button class="skin-btn" data-skin="GENTLEMAN" title="單場突破 500 分 或 每日簽到第 7 天解鎖">🔒 紳士恐龍</button>
+        <button class="skin-btn" data-skin="GENTLEMAN" title="單場突破 500 分 或 每日簽到第 7 天解鎖（專屬能力：空中可二段跳）">🔒 紳士恐龍</button>
         <button class="skin-btn" data-skin="COMBO_KING" title="單場達成 3 連擊擦身 (COMBO x3) 解鎖">🔒 烈焰疾風龍</button>
         <button class="skin-btn" data-skin="ASTRONAUT" title="單場突破 1000 分（挺過火山隕石）解鎖">🔒 太空人恐龍</button>
         <button class="skin-btn" data-skin="CYBER" title="累積總分達 3000 分解鎖">🔒 機械暴龍</button>
@@ -1143,7 +1142,6 @@
   let savedRaw = JSON.parse(localStorage.getItem('dino_stats_v1')) || {};
   let stats = { ...defaultStats, ...savedRaw };
 
-  // 若尚未登入 Google，啟動時從 Cookie 讀取簽到紀錄（並同步金幣/紳士恐龍）
   const initialCookieCheckIn = getCheckInCookie();
   if (initialCookieCheckIn) {
     if ((initialCookieCheckIn.checkInDay || 0) > (stats.checkInDay || 0)) {
@@ -1370,17 +1368,14 @@
     const today = getTodayDateStr();
     const canClaim = canCheckInToday();
 
-    // 頂部紅點提示
     checkinRedDot.style.display = canClaim ? 'block' : 'none';
 
-    // 提示儲存位置（已登入 Google 存資料庫 / 未登入存 Cookie）
     if (currentUser) {
       checkinStorageHint.textContent = `☁️ 已登入 Google (${getActivePlayerName()})：簽到進度自動同步至資料庫`;
     } else {
       checkinStorageHint.textContent = '🍪 未登入 Google：簽到進度自動存於 Cookie（登入後可同步至雲端）';
     }
 
-    // 渲染 7 天格子
     checkinGrid.innerHTML = '';
     CHECKIN_REWARDS.forEach(item => {
       const isClaimed = item.day <= currentDay;
@@ -1405,7 +1400,6 @@
       checkinGrid.appendChild(card);
     });
 
-    // 更新簽到按鈕狀態
     if (currentDay >= 7) {
       claimCheckinBtn.disabled = true;
       claimCheckinBtn.textContent = '🎊 已完成全部 7 天簽到';
@@ -1451,7 +1445,7 @@
       isNagging = false;
       isMissileBarrage = false;
       playAchievementSound();
-      showToast('🎉 第 7 天簽到完成！成功解鎖並裝備【🎩 紳士恐龍】！');
+      showToast('🎉 第 7 天簽到完成！成功解鎖並裝備【🎩 紳士恐龍】（可二段跳）！');
     }
 
     saveStats();
@@ -1483,7 +1477,6 @@
     updateCheckInUI();
 
     if (currentUser) {
-      // 有登入 Google：將所有資料（含七日簽到天數與日期）存到 Firebase 資料庫
       const userStatsRef = ref(db, `users/${currentUser.uid}/stats`);
       set(userStatsRef, {
         ...stats,
@@ -1495,7 +1488,6 @@
         updatedAt: Date.now()
       }).catch(err => console.error('雲端存檔失敗:', err));
     } else {
-      // 沒有登入 Google：將七日簽到進度存到 Cookie
       setCheckInCookie({
         checkInDay: stats.checkInDay || 0,
         lastCheckInDate: stats.lastCheckInDate || null,
@@ -1517,7 +1509,6 @@
           ...(cloudData.unlockedSkins || ['DEFAULT'])
         ]));
 
-        // 合併本地 / Cookie / 雲端的簽到進度，取進度較高者
         const localDay = Math.max(stats.checkInDay || 0, cookieCheckIn?.checkInDay || 0);
         const cloudDay = cloudData.checkInDay || 0;
         const mergedCheckInDay = Math.max(localDay, cloudDay);
@@ -1554,7 +1545,6 @@
           lastCheckInDate: mergedLastDate
         };
       } else {
-        // 首次登入若無雲端紀錄，繼承 Cookie 簽到紀錄
         if (cookieCheckIn) {
           stats.checkInDay = Math.max(stats.checkInDay || 0, cookieCheckIn.checkInDay || 0);
           stats.lastCheckInDate = cookieCheckIn.lastCheckInDate || stats.lastCheckInDate;
@@ -1751,6 +1741,7 @@
   let shootingStars = [];
   let volcanoMeteors = [];
   let floatingTexts = [];
+  let doubleJumpRings = [];
 
   function spawnFloatingText(text, x, y, color = '#ff9800') {
     floatingTexts.push({ text, x, y, alpha: 1.0, color });
@@ -2074,6 +2065,10 @@
   }
 
   function playJumpSound() { playSound(400, 'square', 0.1); }
+  function playDoubleJumpSound() {
+    playSound(520, 'square', 0.08, 0.08);
+    setTimeout(() => playSound(740, 'square', 0.11, 0.08), 55);
+  }
   function playHitSound() { playSound(150, 'sawtooth', 0.25); }
   function playScoreSound() { playSound(850, 'sine', 0.15); }
   function playNearMissSound() { playSound(660, 'triangle', 0.12, 0.1); }
@@ -2142,7 +2137,7 @@
   }
 
   // ==========================================
-  // 2. 恐龍物件（13 款造型）
+  // 2. 恐龍物件（13 款造型，紳士恐龍支援二段跳）
   // ==========================================
   let nearMissCombo = 0;
 
@@ -2237,6 +2232,7 @@
     gravity: 0.65,
     jumpPower: -11.5,
     isGrounded: true,
+    jumpCount: 0,
     isDucking: false,
     legFrame: 0,
     
@@ -2572,10 +2568,31 @@
     },
     jump() {
       if (isFlyingCheat || isDigging) return;
+      // 紳士恐龍可二段跳（最多 2 次），其他造型最多 1 次
+      const maxJumps = stats.selectedSkin === 'GENTLEMAN' ? 2 : 1;
       if (this.isGrounded) {
-        this.velocityY = this.jumpPower;
+        this.jumpCount = 0;
+      }
+
+      if (this.jumpCount < maxJumps) {
+        const isSecondJump = !this.isGrounded && this.jumpCount === 1;
+        this.velocityY = isSecondJump ? this.jumpPower * 0.92 : this.jumpPower;
         this.isGrounded = false;
-        playJumpSound();
+        this.isDucking = false;
+        this.jumpCount++;
+
+        if (isSecondJump) {
+          playDoubleJumpSound();
+          doubleJumpRings.push({
+            x: this.x + 22,
+            y: this.y + 44,
+            rx: 8,
+            ry: 3,
+            alpha: 0.95
+          });
+        } else {
+          playJumpSound();
+        }
 
         if (weather === 'RAIN') {
           stats.totalRainJumps++;
@@ -2603,6 +2620,7 @@
           this.y = 164;
           this.velocityY = 0;
           this.isGrounded = true;
+          this.jumpCount = 0;
           this.isDucking = false;
 
           if (frameCount % 3 === 0) {
@@ -2670,6 +2688,7 @@
           this.y += (targetFlyY - this.y) * 0.25;
           this.velocityY = 0;
           this.isGrounded = false;
+          this.jumpCount = 0;
 
           for (let i = 0; i < 3; i++) {
             jetParticles.push({
@@ -2716,6 +2735,7 @@
           this.y = 164;
           this.velocityY = 0;
           this.isGrounded = true;
+          this.jumpCount = 0;
         }
       }
       this.legFrame = (this.legFrame + 1) % 10;
@@ -2910,6 +2930,7 @@
     volcanoMeteors = [];
     shootingStars = [];
     floatingTexts = [];
+    doubleJumpRings = [];
     dirtParticles = [];
     nagBubbles = [];
     activeMissiles = [];
@@ -2947,6 +2968,7 @@
     dino.y = 164;
     dino.velocityY = 0;
     dino.isGrounded = true;
+    dino.jumpCount = 0;
     dino.isDucking = false;
     gameState = 'PLAYING';
     weather = 'CLEAR';
@@ -3228,6 +3250,15 @@
       }
     }
 
+    for (let i = doubleJumpRings.length - 1; i >= 0; i--) {
+      const r = doubleJumpRings[i];
+      r.rx += 2.2;
+      r.ry += 0.7;
+      r.y += 1.2;
+      r.alpha -= 0.05;
+      if (r.alpha <= 0) doubleJumpRings.splice(i, 1);
+    }
+
     for (let i = activeMissiles.length - 1; i >= 0; i--) {
       const m = activeMissiles[i];
       const targetIdx = obstacles.indexOf(m.target);
@@ -3454,6 +3485,16 @@
       ctx.restore();
     });
 
+    doubleJumpRings.forEach(r => {
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 213, 79, ${r.alpha})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, r.rx, r.ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
     jetParticles.forEach(p => {
       ctx.save();
       ctx.globalAlpha = Math.max(0, p.life);
@@ -3568,6 +3609,12 @@
     ctx.fillText(weatherLabels[weather], 15, 25);
 
     let infoLineY = 43;
+    if (stats.selectedSkin === 'GENTLEMAN' && gameState === 'PLAYING' && !isFlyingCheat) {
+      ctx.fillStyle = isNight ? '#ffd54f' : '#b26a00';
+      const jumpsLeft = Math.max(0, 2 - dino.jumpCount);
+      ctx.fillText(`🎩 紳士二段跳：剩餘 ${jumpsLeft} 次`, 15, infoLineY - 1);
+      infoLineY += 16;
+    }
     if (isFlyingCheat && gameState === 'PLAYING') {
       const remainRatio = Math.max(0, (flyEndTime - Date.now()) / 10000);
       ctx.fillStyle = 'rgba(255, 109, 0, 0.25)';
