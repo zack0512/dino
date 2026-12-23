@@ -1,0 +1,4283 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>沙沙dino jump game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #f7f7f7;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Courier New', Courier, monospace;
+      color: #535353;
+      transition: background-color 0.5s, color 0.5s;
+    }
+    body.night {
+      background-color: #202124;
+      color: #e8eaed;
+    }
+    body.meteor-mode {
+      background-color: #2b1818;
+      color: #ffdad6;
+    }
+    #game-container {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      padding: 20px;
+    }
+    #auth-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 14px;
+      background: rgba(0, 0, 0, 0.05);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    body.night #auth-bar, body.meteor-mode #auth-bar {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    #user-profile, #bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: none;
+      border: 1.5px solid currentColor;
+    }
+    .coin-badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 193, 7, 0.2);
+      border: 1.5px solid #ffb300;
+      color: #b26a00;
+    }
+    body.night .coin-badge, body.meteor-mode .coin-badge {
+      color: #ffd54f;
+      border-color: #ffd54f;
+    }
+    .auth-btn {
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      border: 2px solid currentColor;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .auth-btn:hover:not(:disabled) {
+      background: #535353;
+      color: #fff;
+    }
+    body.night .auth-btn:hover:not(:disabled),
+    body.meteor-mode .auth-btn:hover:not(:disabled) {
+      background: #e8eaed;
+      color: #202124;
+    }
+    .auth-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    #open-checkin-btn {
+      border-color: #2e7d32;
+      color: #2e7d32;
+    }
+    body.night #open-checkin-btn, body.meteor-mode #open-checkin-btn {
+      border-color: #69f0ae;
+      color: #69f0ae;
+    }
+    #open-checkin-btn:hover:not(:disabled) {
+      background: #2e7d32 !important;
+      color: #fff !important;
+    }
+    body.night #open-checkin-btn:hover:not(:disabled),
+    body.meteor-mode #open-checkin-btn:hover:not(:disabled) {
+      background: #69f0ae !important;
+      color: #202124 !important;
+    }
+    .checkin-dot {
+      display: none;
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff1744;
+      border: 1.5px solid #fff;
+      animation: pulseDot 1.2s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+    }
+    #skin-skill-btn {
+      display: none;
+      border-color: #f57f17;
+      color: #e65100;
+    }
+    body.night #skin-skill-btn, body.meteor-mode #skin-skill-btn {
+      border-color: #ffd54f;
+      color: #ffd54f;
+    }
+    #skin-skill-btn:hover:not(:disabled) {
+      background: #f57f17 !important;
+      color: #fff !important;
+    }
+    #cheat-code-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    #cheat-code-input {
+      width: 90px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      border: 2px solid currentColor;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      outline: none;
+      user-select: text;
+      text-align: center;
+    }
+    #cheat-code-input::placeholder {
+      color: inherit;
+      opacity: 0.55;
+    }
+    #cheat-fly-btn {
+      display: none;
+      border-color: #ff6d00;
+      color: #e65100;
+    }
+    body.night #cheat-fly-btn, body.meteor-mode #cheat-fly-btn {
+      border-color: #ffab40;
+      color: #ffab40;
+    }
+    #cheat-fly-btn:hover:not(:disabled) {
+      background: #ff6d00 !important;
+      color: #fff !important;
+    }
+    canvas {
+      background-color: transparent;
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    #ui-panel {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      margin-top: 15px;
+      font-weight: bold;
+      flex-wrap: wrap;
+    }
+    .panel-box {
+      background: rgba(0, 0, 0, 0.05);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+    }
+    body.night .panel-box, body.meteor-mode .panel-box {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .panel-box h4 {
+      margin-bottom: 8px;
+      border-bottom: 2px dashed currentColor;
+      padding-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #controls-info {
+      flex: 1.4;
+      min-width: 280px;
+      line-height: 1.6;
+    }
+    #skin-selector {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 6px;
+    }
+    .skin-btn {
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: bold;
+      border: 2px solid currentColor;
+      border-radius: 5px;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      opacity: 0.55;
+      transition: all 0.2s;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .skin-btn.unlocked {
+      opacity: 1;
+    }
+    .skin-btn.purchasable {
+      opacity: 0.85;
+      border-style: dashed;
+    }
+    .skin-btn.active {
+      background: #535353;
+      color: #fff;
+    }
+    body.night .skin-btn.active, body.meteor-mode .skin-btn.active {
+      background: #e8eaed;
+      color: #202124;
+    }
+    #leaderboard-box {
+      flex: 0.8;
+      min-width: 220px;
+    }
+    #leaderboard-list {
+      list-style: none;
+    }
+    #leaderboard-list li {
+      display: flex;
+      justify-content: space-between;
+      margin: 4px 0;
+    }
+    #achievement-toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: #2b2c2f;
+      color: #ffd700;
+      border: 2px solid #ffd700;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.45);
+      transition: transform 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      z-index: 50;
+      pointer-events: none;
+    }
+    #achievement-toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    .modal-box {
+      display: none;
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      color: #333;
+      padding: 25px;
+      border: 3px solid #535353;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      text-align: center;
+      z-index: 20;
+      min-width: 300px;
+    }
+    body.night .modal-box, body.meteor-mode .modal-box {
+      background: #2b2c2f;
+      color: #fff;
+      border-color: #e8eaed;
+    }
+    .modal-box input {
+      padding: 10px;
+      margin: 12px 0;
+      font-size: 16px;
+      font-family: inherit;
+      width: 85%;
+      text-align: center;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+      user-select: text;
+    }
+    .modal-btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .modal-box button {
+      padding: 9px 18px;
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      background: #535353;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+    }
+    .modal-box button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .modal-box button.cancel-btn {
+      background: transparent;
+      color: inherit;
+      border: 2px solid currentColor;
+    }
+    body.night .modal-box button:not(.cancel-btn),
+    body.meteor-mode .modal-box button:not(.cancel-btn) {
+      background: #e8eaed;
+      color: #202124;
+    }
+    #buy-skin-desc {
+      margin: 10px 0 6px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    #buy-skin-price-box {
+      margin: 8px 0;
+      padding: 8px;
+      border-radius: 6px;
+      background: rgba(255, 193, 7, 0.16);
+      font-size: 14px;
+    }
+
+    /* 七日簽到彈窗專屬樣式 */
+    #checkin-modal {
+      top: 46%;
+      width: 92%;
+      max-width: 540px;
+      padding: 20px;
+    }
+    #checkin-storage-hint {
+      font-size: 12px;
+      margin: 6px 0 12px;
+      opacity: 0.85;
+    }
+    #checkin-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 520px) {
+      #checkin-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .checkin-card {
+      border: 2px solid currentColor;
+      border-radius: 8px;
+      padding: 8px 6px;
+      opacity: 0.65;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .checkin-card.day-7 {
+      grid-column: span 2;
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .checkin-card.claimed {
+      opacity: 0.45;
+      border-style: dashed;
+    }
+    .checkin-card.today-target {
+      opacity: 1;
+      border-color: #2e7d32;
+      background: rgba(46, 125, 50, 0.14);
+      box-shadow: 0 0 8px rgba(46, 125, 50, 0.35);
+    }
+    body.night .checkin-card.today-target,
+    body.meteor-mode .checkin-card.today-target {
+      border-color: #69f0ae;
+      background: rgba(105, 240, 174, 0.15);
+      box-shadow: 0 0 8px rgba(105, 240, 174, 0.35);
+    }
+    .checkin-day-title {
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .checkin-icon {
+      font-size: 20px;
+    }
+    .checkin-reward-label {
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .checkin-status-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #535353;
+      color: #fff;
+    }
+    body.night .checkin-status-tag,
+    body.meteor-mode .checkin-status-tag {
+      background: #e8eaed;
+      color: #202124;
+    }
+
+    /* 廣告復活彈窗與全螢幕內嵌視窗 */
+    #ad-revive-modal {
+      top: 45%;
+      min-width: 320px;
+      border-color: #ff9800;
+    }
+    #ad-revive-btn {
+      background: #ff9800 !important;
+      color: #111 !important;
+    }
+    #ad-revive-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+    #ad-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 9999;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    #ad-overlay.show {
+      display: flex;
+    }
+    #ad-frame-container {
+      width: 100%;
+      max-width: 820px;
+      height: 82vh;
+      max-height: 600px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 3px solid #ffd54f;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      background: #1a1f2c;
+    }
+    #ad-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    #ad-fallback-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #eceff1;
+    }
+    #ad-fallback-cancel-btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 2px solid #eceff1;
+      background: transparent;
+      color: #fff;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #ad-fallback-cancel-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+<div id="achievement-toast">🏆 成就解鎖！</div>
+
+<div id="game-container">
+  <div id="auth-bar">
+    <div id="user-profile">
+      <img id="user-avatar" src="" alt="頭像">
+      <span id="user-status-text">☁️ 訪客模式</span>
+      <span>｜暱稱：<b id="current-player-name">無名氏</b></span>
+      <button id="edit-name-btn" class="auth-btn">✏️ 改名</button>
+      <span class="coin-badge">🪙 總金幣：<b id="total-coins-display">0</b></span>
+    </div>
+    <div id="bar-actions">
+      <button id="open-checkin-btn" class="auth-btn">📅 每日簽到<span id="checkin-red-dot" class="checkin-dot"></span></button>
+      <button id="skin-skill-btn" class="auth-btn">⚡ 技能 [E]</button>
+      <div id="cheat-code-box">
+        <input type="text" id="cheat-code-input" maxlength="12" placeholder="輸入密技碼" autocomplete="off">
+        <button id="cheat-unlock-btn" class="auth-btn">🔓 確認</button>
+      </div>
+      <button id="cheat-fly-btn" class="auth-btn">🚀 噴射暴衝 10s [F]</button>
+      <button id="google-login-btn" class="auth-btn">🔑 Google 登入同步</button>
+      <button id="google-logout-btn" class="auth-btn" style="display: none;">登出</button>
+    </div>
+  </div>
+
+  <canvas id="gameCanvas" width="800" height="250"></canvas>
+  
+  <div id="ui-panel">
+    <div id="controls-info" class="panel-box">
+      <h4>🎮 操作與特色玩法</h4>
+      <p>• [Space] / [↑] / 點擊：跳躍 / 重來 ｜ [↓] 按住：蹲下閃避 ｜ <b>[E]</b>：發動造型專屬技能</p>
+      <p>• <b>🪙 生存金幣獎勵</b>：存活每滿 <b>1 秒自動獲得 +10 金幣</b>（每日簽到第 7 天可免費解鎖紳士恐龍！）</p>
+      <p>• <b>🎩 紳士恐龍</b>：二段跳 ｜ <b>⛏️ 採礦</b>：鑽地無敵 5s ｜ <b>👩‍🏫 老師</b>：減速 5s ｜ <b>🚀 導彈</b>：炸飛敵人 5s ｜ <b>🚗 沙斯拉飛天車</b>：跳躍車底噴氣、大招噴火起飛 5s（起降全程無敵）</p>
+      
+      <h4 style="margin-top: 10px;">
+        <span>🦖 恐龍造型衣櫃（達成條件、簽到或花費金幣購買）</span>
+        <span id="skin-progress-text" style="font-size: 12px;">1 / 14</span>
+      </h4>
+      <div id="skin-selector">
+        <button class="skin-btn unlocked active" data-skin="DEFAULT">🦖 經典恐龍</button>
+        <button class="skin-btn" data-skin="DUCK_PRO" title="累計蹲下閃避翼龍 5 次解鎖">🔒 潛行忍者龍</button>
+        <button class="skin-btn" data-skin="COOL" title="累計極限擦身 10 次解鎖">🔒 墨鏡酷龍</button>
+        <button class="skin-btn" data-skin="WIZARD" title="在流星雨之夜許願跳躍 3 次解鎖">🔒 星辰法師龍</button>
+        <button class="skin-btn" data-skin="RAIN_FROG" title="在雷雨天氣中累計跳躍 30 次解鎖">🔒 雨衣青蛙龍</button>
+        <button class="skin-btn" data-skin="GENTLEMAN" title="單場突破 500 分 或 每日簽到第 7 天解鎖（專屬能力：空中可二段跳）">🔒 紳士恐龍</button>
+        <button class="skin-btn" data-skin="COMBO_KING" title="單場達成 3 連擊擦身 (COMBO x3) 解鎖">🔒 烈焰疾風龍</button>
+        <button class="skin-btn" data-skin="ASTRONAUT" title="單場突破 1000 分（挺過火山隕石）解鎖">🔒 太空人恐龍</button>
+        <button class="skin-btn" data-skin="CYBER" title="累積總分達 3000 分解鎖">🔒 機械暴龍</button>
+        <button class="skin-btn purchasable" data-skin="MINER" title="花費 3000 金幣購買（按 [E] 鑽地無敵 5 秒，冷卻 30 秒）">🪙 採礦恐龍 (3000)</button>
+        <button class="skin-btn purchasable" data-skin="TEACHER" title="花費 3000 金幣購買（按 [E] 碎念不停 5 秒，速度變慢 2 倍，冷卻 30 秒）">🪙 老師 (3000)</button>
+        <button class="skin-btn purchasable" data-skin="MISSILE" title="花費 3000 金幣購買（按 [E] 發射拋物線導彈 5 秒，將小恐龍/仙人掌與鳥全部炸飛，冷卻 30 秒）">🪙 導彈恐龍 (3000)</button>
+        <button class="skin-btn purchasable" data-skin="TESLA_CAR" title="花費 6000 金幣購買（小恐龍駕駛冷軋不鏽鋼「沙」斯拉飛天車！跳躍車底噴氣，按 [E] 噴火起飛 5 秒，起飛與降落過程撞到鳥或仙人掌完全不算，冷卻 30 秒）">🪙 沙斯拉飛天車 (6000)</button>
+        <button class="skin-btn" data-skin="GOLDEN" title="累積遊玩達 15 場或總分 8000 分解鎖">🔒 黃金傳說龍</button>
+      </div>
+    </div>
+
+    <div id="leaderboard-box" class="panel-box">
+      <h4>🏆 全域前 10 名排行榜</h4>
+      <ol id="leaderboard-list">
+        <li>載入中...</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 七日簽到彈窗 -->
+  <div id="checkin-modal" class="modal-box">
+    <h3>📅 七日連續簽到獎勵</h3>
+    <div id="checkin-storage-hint">🍪 未登入 Google：目前進度自動存於 Cookie</div>
+    <div id="checkin-grid"></div>
+    <div class="modal-btn-group">
+      <button id="claim-checkin-btn">立即簽到</button>
+      <button id="close-checkin-btn" class="cancel-btn">關閉</button>
+    </div>
+  </div>
+
+  <div id="buy-skin-modal" class="modal-box">
+    <h3 id="buy-skin-title">🛒 購買造型確認</h3>
+    <p id="buy-skin-desc"></p>
+    <div id="buy-skin-price-box"></div>
+    <div class="modal-btn-group">
+      <button id="confirm-buy-btn">確認購買</button>
+      <button id="cancel-buy-btn" class="cancel-btn">取消</button>
+    </div>
+  </div>
+
+  <div id="name-modal" class="modal-box">
+    <h3>🎉 榮登高分榜！</h3>
+    <p>請確認或修改上榜名字：</p>
+    <input type="text" id="player-name-input" maxlength="10" placeholder="您的名字">
+    <div class="modal-btn-group">
+      <button id="submit-name-btn">確認送出</button>
+    </div>
+  </div>
+
+  <div id="rename-modal" class="modal-box">
+    <h3>✏️ 更改玩家名稱</h3>
+    <p>輸入新的暱稱（最多 10 個字）：</p>
+    <input type="text" id="rename-input" maxlength="10" placeholder="輸入新名稱">
+    <div class="modal-btn-group">
+      <button id="save-rename-btn">儲存名稱</button>
+      <button id="cancel-rename-btn" class="cancel-btn">取消</button>
+    </div>
+  </div>
+  <!-- 看廣告復活詢問彈窗（每局限定一次） -->
+  <div id="ad-revive-modal" class="modal-box">
+    <h3>💫 要看廣告復活嗎？</h3>
+    <p style="margin: 10px 0; font-size: 13px; line-height: 1.5;">
+      觀看 <b>沙特萬能控制板</b> 介紹動畫滿 <b>10 秒</b>，<br>
+      即可獲得 <b>第二條命</b> 繼續挑戰！（每局限用 1 次）
+    </p>
+    <div class="modal-btn-group">
+      <button id="ad-revive-btn">📺 看廣告復活</button>
+      <button id="ad-skip-btn" class="cancel-btn">跳過不看</button>
+    </div>
+  </div>
+</div>
+
+<!-- 全螢幕內嵌廣告播放器 -->
+<div id="ad-overlay">
+  <div id="ad-frame-container">
+    <iframe id="ad-iframe" src="about:blank" title="沙特萬能控制板廣告"></iframe>
+  </div>
+  <div id="ad-fallback-bar">
+    <span>如果廣告畫面載入異常或跳不出去，可隨時點此取消：</span>
+    <button id="ad-fallback-cancel-btn" type="button">取消不看廣告</button>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBZ9s5Ku8aEzaVEmk_7ztbIiHXI6qmz5H0",
+    authDomain: "my-project-zack0512.firebaseapp.com",
+    databaseURL: "https://my-project-zack0512-default-rtdb.firebaseio.com",
+    projectId: "my-project-zack0512",
+    storageBucket: "my-project-zack0512.firebasestorage.app",
+    messagingSenderId: "972310414233",
+    appId: "1:972310414233:web:4014908a1e187754530908",
+    measurementId: "G-YKEN22N04Y"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const auth = getAuth(app);
+  const googleProvider = new GoogleAuthProvider();
+  googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+  const leaderboardRef = ref(db, 'leaderboard');
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const nameModal = document.getElementById('name-modal');
+  const nameInput = document.getElementById('player-name-input');
+  const submitBtn = document.getElementById('submit-name-btn');
+  const leaderboardList = document.getElementById('leaderboard-list');
+  const toastEl = document.getElementById('achievement-toast');
+  const progressTextEl = document.getElementById('skin-progress-text');
+
+  // 七日簽到 DOM
+  const openCheckinBtn = document.getElementById('open-checkin-btn');
+  const checkinRedDot = document.getElementById('checkin-red-dot');
+  const checkinModal = document.getElementById('checkin-modal');
+  const checkinStorageHint = document.getElementById('checkin-storage-hint');
+  const checkinGrid = document.getElementById('checkin-grid');
+  const claimCheckinBtn = document.getElementById('claim-checkin-btn');
+  const closeCheckinBtn = document.getElementById('close-checkin-btn');
+
+  const buySkinModal = document.getElementById('buy-skin-modal');
+  const buySkinTitle = document.getElementById('buy-skin-title');
+  const buySkinDesc = document.getElementById('buy-skin-desc');
+  const buySkinPriceBox = document.getElementById('buy-skin-price-box');
+  const confirmBuyBtn = document.getElementById('confirm-buy-btn');
+  const cancelBuyBtn = document.getElementById('cancel-buy-btn');
+  let pendingBuySkinKey = null;
+
+  const loginBtn = document.getElementById('google-login-btn');
+  const logoutBtn = document.getElementById('google-logout-btn');
+  const userAvatar = document.getElementById('user-avatar');
+  const userStatusText = document.getElementById('user-status-text');
+  const currentPlayerNameEl = document.getElementById('current-player-name');
+  const totalCoinsDisplayEl = document.getElementById('total-coins-display');
+  const editNameBtn = document.getElementById('edit-name-btn');
+  const renameModal = document.getElementById('rename-modal');
+  const renameInput = document.getElementById('rename-input');
+  const saveRenameBtn = document.getElementById('save-rename-btn');
+  const cancelRenameBtn = document.getElementById('cancel-rename-btn');
+
+  const skinSkillBtn = document.getElementById('skin-skill-btn');
+  const cheatCodeBox = document.getElementById('cheat-code-box');
+  const cheatCodeInput = document.getElementById('cheat-code-input');
+  const cheatUnlockBtn = document.getElementById('cheat-unlock-btn');
+  const cheatFlyBtn = document.getElementById('cheat-fly-btn');
+  const adReviveModal = document.getElementById('ad-revive-modal');
+  const adReviveBtn = document.getElementById('ad-revive-btn');
+  const adSkipBtn = document.getElementById('ad-skip-btn');
+  const adOverlay = document.getElementById('ad-overlay');
+  const adIframe = document.getElementById('ad-iframe');
+  const adFallbackCancelBtn = document.getElementById('ad-fallback-cancel-btn');
+
+  const AD_PAGE_URL = 'https://zack0512.github.io/ad';
+  let hasUsedAdReviveThisRun = false;
+  let isWatchingAd = false;
+
+  function openAdRevivePrompt() {
+    adReviveModal.style.display = 'block';
+  }
+
+  function closeAdRevivePrompt() {
+    adReviveModal.style.display = 'none';
+  }
+
+  function finishGameOverAfterAdDeclined() {
+    closeAdRevivePrompt();
+    if (usedCheatThisRun) {
+      showToast(`🚫 本局成績不計入排行榜（獲得 🪙 ${runCoins} 金幣）`);
+      return;
+    }
+    const currentScoreInt = Math.floor(score);
+    const currentName = getActivePlayerName();
+    nameInput.value = currentName === '無名氏' ? '' : currentName;
+    const isTopScore = globalScores.length < 10 || currentScoreInt > (globalScores[9]?.score || 0);
+    if (isTopScore && currentScoreInt > 0) {
+      nameModal.style.display = 'block';
+      setTimeout(() => nameInput.focus(), 50);
+    }
+  }
+
+  function startWatchingAd() {
+    closeAdRevivePrompt();
+    isWatchingAd = true;
+    adIframe.src = AD_PAGE_URL + '?t=' + Date.now();
+    adOverlay.classList.add('show');
+  }
+
+  function stopWatchingAd() {
+    isWatchingAd = false;
+    adOverlay.classList.remove('show');
+    adIframe.src = 'about:blank';
+  }
+
+  function reviveDinoWithSecondLife() {
+    stopWatchingAd();
+    hasUsedAdReviveThisRun = true;
+
+    // 清除玩家身邊危險障礙，避免復活瞬間又撞到
+    obstacles = obstacles.filter(obs => obs.x > dino.x + 320 || obs.x + obs.width < dino.x - 40);
+    volcanoMeteors = [];
+
+    dino.y = 164;
+    dino.velocityY = 0;
+    dino.isGrounded = true;
+    dino.jumpCount = 0;
+    dino.isDucking = false;
+    landingGraceEndTime = Date.now() + 2500; // 復活後 2.5 秒無敵保護
+    lastCoinRewardTime = Date.now();
+    gameState = 'PLAYING';
+
+    updateCheatButtonUI();
+    updateSkinSkillButtonUI();
+    spawnFloatingText('💖 第二條命復活！無敵 2.5 秒', dino.x, 120, '#00e676');
+    showToast('💖 已復活！繼續挑戰高分（本局廣告復活已使用）');
+  }
+
+  adReviveBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    startWatchingAd();
+  });
+
+  adSkipBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    finishGameOverAfterAdDeclined();
+  });
+
+  adFallbackCancelBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    stopWatchingAd();
+    showToast('已取消觀看廣告');
+    finishGameOverAfterAdDeclined();
+  });
+
+  window.addEventListener('message', (event) => {
+    if (!event.data || event.data.source !== 'SATE_AD') return;
+    if (event.data.type === 'AD_REWARD_EARNED') {
+      reviveDinoWithSecondLife();
+    } else if (event.data.type === 'AD_CANCELLED') {
+      stopWatchingAd();
+      showToast('已取消觀看廣告');
+      finishGameOverAfterAdDeclined();
+    }
+  });
+
+
+  let currentUser = null;
+  let gameState = 'START';
+  let score = 0;
+  let highScore = 0;
+  let globalScores = [];
+  let currentSpeed = 6;
+  const initialSpeed = 6;
+  const maxSpeed = 22;
+  let frameCount = 0;
+
+  // ==========================================
+  // 📅 七日簽到系統（Google 存資料庫 / 未登入存 Cookie）
+  // ==========================================
+  const CHECKIN_REWARDS = [
+    { day: 1, type: 'coins', amount: 67, icon: '🪙', label: '67 金幣' },
+    { day: 2, type: 'coins', amount: 670, icon: '💰', label: '670 金幣' },
+    { day: 3, type: 'coins', amount: 888, icon: '🧧', label: '888 金幣' },
+    { day: 4, type: 'coins', amount: 1001, icon: '💎', label: '1,001 金幣' },
+    { day: 5, type: 'coins', amount: 1999, icon: '👑', label: '1,999 金幣' },
+    { day: 6, type: 'coins', amount: 2001, icon: '🏆', label: '2,001 金幣' },
+    { day: 7, type: 'skin', skinKey: 'GENTLEMAN', icon: '🎩🦖', label: '解鎖：紳士小恐龍' }
+  ];
+
+  const CHECKIN_COOKIE_NAME = 'dino_checkin_cookie';
+
+  function getTodayDateStr() {
+    const now = new Date();
+    const offset = now.getTimezoneOffset() * 60000;
+    return new Date(now - offset).toISOString().split('T')[0];
+  }
+
+  function setCheckInCookie(dataObj, days = 365) {
+    const expires = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = `${CHECKIN_COOKIE_NAME}=${encodeURIComponent(JSON.stringify(dataObj))}; expires=${expires}; path=/; SameSite=Lax`;
+  }
+
+  function getCheckInCookie() {
+    const match = document.cookie.match(new RegExp('(^| )' + CHECKIN_COOKIE_NAME + '=([^;]+)'));
+    if (!match) return null;
+    try {
+      return JSON.parse(decodeURIComponent(match[2]));
+    } catch {
+      return null;
+    }
+  }
+
+  function clearCheckInCookie() {
+    document.cookie = `${CHECKIN_COOKIE_NAME}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+  }
+
+  // ==========================================
+  // 🪙 1 秒 10 個金幣獎勵系統
+  // ==========================================
+  let runCoins = 0;
+  let lastCoinRewardTime = 0;
+
+  function updateCoinDisplay() {
+    totalCoinsDisplayEl.textContent = (stats.totalCoins || 0).toLocaleString();
+  }
+
+  function processSecondCoinReward() {
+    if (gameState !== 'PLAYING') return;
+    const now = Date.now();
+    if (lastCoinRewardTime === 0) {
+      lastCoinRewardTime = now;
+      return;
+    }
+
+    const elapsed = now - lastCoinRewardTime;
+    if (elapsed >= 1000) {
+      const secondsPassed = Math.floor(elapsed / 1000);
+      const earned = secondsPassed * 10;
+      lastCoinRewardTime += secondsPassed * 1000;
+
+      runCoins += earned;
+      stats.totalCoins = (stats.totalCoins || 0) + earned;
+      updateCoinDisplay();
+      playCoinSound();
+      saveStats();
+    }
+  }
+
+  // ==========================================
+  // ⚡ 造型主動技能系統（採礦恐龍 / 老師 / 導彈恐龍 / 沙斯拉飛天車）
+  // ==========================================
+  const SKILL_DURATION_MS = 5000;
+  const SKILL_COOLDOWN_MS = 30000;
+
+  let isDigging = false;
+  let digEndTime = 0;
+  let digCooldownEndTime = 0;
+  let dirtParticles = [];
+
+  let isNagging = false;
+  let nagEndTime = 0;
+  let nagCooldownEndTime = 0;
+  let nagBubbles = [];
+  const NAG_LINES = [
+    '這題必考！',
+    '作業寫了沒！',
+    '上課不要講話！',
+    '看黑板！',
+    '下課來找我！',
+    '課本翻開！',
+    '講幾次了！'
+  ];
+
+  let isMissileBarrage = false;
+  let missileEndTime = 0;
+  let missileCooldownEndTime = 0;
+  let activeMissiles = [];
+  let blastedObstacles = [];
+  let explosionParticles = [];
+
+  // 「沙」斯拉飛天車專屬狀態
+  let isTeslaFlying = false;
+  let isTeslaDescending = false; // 起飛結束後正在降落回地面的過程（全程無敵）
+  let teslaFlyEndTime = 0;
+  let teslaCooldownEndTime = 0;
+  let teslaJetParticles = [];
+
+  function isSkillSkin(skin) {
+    return skin === 'MINER' || skin === 'TEACHER' || skin === 'MISSILE' || skin === 'TESLA_CAR';
+  }
+
+  function spawnTeslaJumpJet(x, y) {
+    for (let i = 0; i < 4; i++) {
+      const nozzleX = i % 2 === 0 ? x + 12 : x + 36;
+      teslaJetParticles.push({
+        x: nozzleX + (Math.random() - 0.5) * 4,
+        y: y + 40,
+        vx: -2.2 + (Math.random() - 0.5) * 1.4,
+        vy: 3.5 + Math.random() * 3.5,
+        size: 2.5 + Math.random() * 2.5,
+        life: 1.0,
+        decay: 0.08 + Math.random() * 0.05,
+        color: ['#00e5ff', '#80d8ff', '#ffffff', '#ffab40'][Math.floor(Math.random() * 4)]
+      });
+    }
+  }
+
+  function spawnTeslaFlameThrust(x, y, count = 5) {
+    for (let i = 0; i < count; i++) {
+      const isRear = i % 2 === 0;
+      teslaJetParticles.push({
+        x: isRear ? x - 6 : x + 10 + Math.random() * 28,
+        y: isRear ? y + 24 + (Math.random() - 0.5) * 8 : y + 38,
+        vx: isRear ? (-6 - Math.random() * 7) : (-3 + (Math.random() - 0.5) * 2),
+        vy: isRear ? ((Math.random() - 0.5) * 2.5) : (3 + Math.random() * 4),
+        size: 3 + Math.random() * 4.5,
+        life: 1.0,
+        decay: 0.045 + Math.random() * 0.035,
+        color: ['#ff1744', '#ff6d00', '#ffd54f', '#ffffff'][Math.floor(Math.random() * 4)]
+      });
+    }
+  }
+
+  function spawnDirtParticles(x, y, count = 12) {
+    for (let i = 0; i < count; i++) {
+      dirtParticles.push({
+        x: x + 10 + Math.random() * 28,
+        y: y,
+        vx: (Math.random() - 0.5) * 6 - 1.5,
+        vy: -2.5 - Math.random() * 4.5,
+        gravity: 0.25,
+        size: 3 + Math.random() * 4,
+        life: 1.0,
+        color: ['#8d6e63', '#6d4c41', '#a1887f', '#ffd54f'][Math.floor(Math.random() * 4)]
+      });
+    }
+  }
+
+  function spawnNagBubble(x, y) {
+    const text = NAG_LINES[Math.floor(Math.random() * NAG_LINES.length)];
+    nagBubbles.push({
+      text,
+      x: x + 28 + (Math.random() - 0.5) * 20,
+      y: y - 14,
+      vx: 0.5 + Math.random() * 0.8,
+      vy: -0.9 - Math.random() * 0.4,
+      life: 1.0
+    });
+  }
+
+  function spawnExplosion(x, y) {
+    screenShake = Math.max(screenShake, 9);
+    playExplosionSound();
+    for (let i = 0; i < 24; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 2 + Math.random() * 7;
+      explosionParticles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.5,
+        size: 3 + Math.random() * 5,
+        life: 1.0,
+        decay: 0.03 + Math.random() * 0.03,
+        color: ['#ff1744', '#ff9100', '#ffd54f', '#ffffff', '#616161'][Math.floor(Math.random() * 5)]
+      });
+    }
+  }
+
+  function launchParabolicMissile(obs) {
+    obs.targetedByMissile = true;
+    playMissileLaunchSound();
+    const startX = dino.x + 8;
+    const startY = dino.isDucking && dino.isGrounded ? 186 : dino.y + 10;
+
+    for (let i = 0; i < 8; i++) {
+      explosionParticles.push({
+        x: startX,
+        y: startY,
+        vx: -2 - Math.random() * 3,
+        vy: -2 - Math.random() * 3,
+        size: 2.5 + Math.random() * 2.5,
+        life: 0.8,
+        decay: 0.06,
+        color: ['#ffd54f', '#ff9100', '#e0e0e0'][Math.floor(Math.random() * 3)]
+      });
+    }
+
+    const targetCenterX = obs.x + obs.width / 2;
+    const targetCenterY = obs.y + obs.height / 2;
+    const rawDistX = Math.max(60, targetCenterX - startX);
+    const flightFrames = Math.min(34, Math.max(18, Math.round(rawDistX / 15)));
+
+    const predictedTargetX = targetCenterX - currentSpeed * flightFrames;
+
+    const gravity = 0.6;
+    const vx = (predictedTargetX - startX) / flightFrames;
+    const vy = (targetCenterY - startY - 0.5 * gravity * flightFrames * flightFrames) / flightFrames;
+
+    activeMissiles.push({
+      x: startX,
+      y: startY,
+      vx: vx,
+      vy: vy,
+      gravity: gravity,
+      target: obs,
+      angle: Math.atan2(vy, vx)
+    });
+  }
+
+  function blastObstacleSkyHigh(obs) {
+    spawnExplosion(obs.x + obs.width / 2, obs.y + obs.height / 2);
+    blastedObstacles.push({
+      type: obs.type,
+      count: obs.count || 1,
+      x: obs.x,
+      y: obs.y,
+      width: obs.width,
+      height: obs.height,
+      vx: 5 + Math.random() * 6,
+      vy: -11 - Math.random() * 4,
+      gravity: 0.42,
+      rotation: 0,
+      rotSpeed: (Math.random() > 0.5 ? 1 : -1) * (0.18 + Math.random() * 0.14)
+    });
+    spawnFloatingText('💥 BOOM! 炸飛!', obs.x, obs.y - 10, '#ff5252');
+  }
+
+  function updateSkinSkillButtonUI() {
+    const skin = stats.selectedSkin;
+    if (!isSkillSkin(skin)) {
+      skinSkillBtn.style.display = 'none';
+      return;
+    }
+    skinSkillBtn.style.display = 'inline-block';
+
+    const now = Date.now();
+    if (skin === 'MINER') {
+      if (isDigging) {
+        const remain = Math.max(0, (digEndTime - now) / 1000).toFixed(1);
+        skinSkillBtn.textContent = `⛏️ 鑽地中 (${remain}s)`;
+        skinSkillBtn.disabled = true;
+      } else if (gameState !== 'PLAYING') {
+        skinSkillBtn.textContent = '⛏️ 鑽地 5s [E]';
+        skinSkillBtn.disabled = true;
+      } else if (now < digCooldownEndTime) {
+        const cdRemain = Math.ceil((digCooldownEndTime - now) / 1000);
+        skinSkillBtn.textContent = `⏳ 冷卻 (${cdRemain}s)`;
+        skinSkillBtn.disabled = true;
+      } else {
+        skinSkillBtn.textContent = '⛏️ 鑽地 5s [E]';
+        skinSkillBtn.disabled = false;
+      }
+    } else if (skin === 'TEACHER') {
+      if (isNagging) {
+        const remain = Math.max(0, (nagEndTime - now) / 1000).toFixed(1);
+        skinSkillBtn.textContent = `📢 碎念中 (${remain}s)`;
+        skinSkillBtn.disabled = true;
+      } else if (gameState !== 'PLAYING') {
+        skinSkillBtn.textContent = '📢 碎念 5s [E]';
+        skinSkillBtn.disabled = true;
+      } else if (now < nagCooldownEndTime) {
+        const cdRemain = Math.ceil((nagCooldownEndTime - now) / 1000);
+        skinSkillBtn.textContent = `⏳ 冷卻 (${cdRemain}s)`;
+        skinSkillBtn.disabled = true;
+      } else {
+        skinSkillBtn.textContent = '📢 碎念 5s [E]';
+        skinSkillBtn.disabled = false;
+      }
+    } else if (skin === 'MISSILE') {
+      if (isMissileBarrage) {
+        const remain = Math.max(0, (missileEndTime - now) / 1000).toFixed(1);
+        skinSkillBtn.textContent = `🚀 齊射中 (${remain}s)`;
+        skinSkillBtn.disabled = true;
+      } else if (gameState !== 'PLAYING') {
+        skinSkillBtn.textContent = '🚀 導彈齊射 5s [E]';
+        skinSkillBtn.disabled = true;
+      } else if (now < missileCooldownEndTime) {
+        const cdRemain = Math.ceil((missileCooldownEndTime - now) / 1000);
+        skinSkillBtn.textContent = `⏳ 冷卻 (${cdRemain}s)`;
+        skinSkillBtn.disabled = true;
+      } else {
+        skinSkillBtn.textContent = '🚀 導彈齊射 5s [E]';
+        skinSkillBtn.disabled = false;
+      }
+    } else if (skin === 'TESLA_CAR') {
+      if (isTeslaFlying) {
+        const remain = Math.max(0, (teslaFlyEndTime - now) / 1000).toFixed(1);
+        skinSkillBtn.textContent = `🔥 噴火起飛 (${remain}s)`;
+        skinSkillBtn.disabled = true;
+      } else if (isTeslaDescending) {
+        skinSkillBtn.textContent = '🛬 安全降落中...';
+        skinSkillBtn.disabled = true;
+      } else if (gameState !== 'PLAYING') {
+        skinSkillBtn.textContent = '🔥 噴火起飛 5s [E]';
+        skinSkillBtn.disabled = true;
+      } else if (now < teslaCooldownEndTime) {
+        const cdRemain = Math.ceil((teslaCooldownEndTime - now) / 1000);
+        skinSkillBtn.textContent = `⏳ 冷卻 (${cdRemain}s)`;
+        skinSkillBtn.disabled = true;
+      } else {
+        skinSkillBtn.textContent = '🔥 噴火起飛 5s [E]';
+        skinSkillBtn.disabled = false;
+      }
+    }
+  }
+
+  function activateSelectedSkinSkill() {
+    if (gameState !== 'PLAYING' || isModalOpen()) return;
+    const skin = stats.selectedSkin;
+
+    if (skin === 'MINER') {
+      if (isDigging || isFlyingCheat) return;
+      const now = Date.now();
+      if (now < digCooldownEndTime) {
+        const cdRemain = Math.ceil((digCooldownEndTime - now) / 1000);
+        showToast(`⏳ 鑽地技能冷卻中，還需 ${cdRemain} 秒`);
+        return;
+      }
+      isDigging = true;
+      digEndTime = now + SKILL_DURATION_MS;
+      digCooldownEndTime = now + SKILL_COOLDOWN_MS;
+      dino.isDucking = false;
+      dino.velocityY = 0;
+      dino.isGrounded = true;
+
+      screenShake = 8;
+      playDigSound();
+      spawnDirtParticles(dino.x, groundOffset, 22);
+      spawnFloatingText('⛏️ 地底鑽行 5 秒！', dino.x, 135, '#ffb300');
+      updateSkinSkillButtonUI();
+    } else if (skin === 'TEACHER') {
+      if (isNagging) return;
+      const now = Date.now();
+      if (now < nagCooldownEndTime) {
+        const cdRemain = Math.ceil((nagCooldownEndTime - now) / 1000);
+        showToast(`⏳ 碎念技能冷卻中，還需 ${cdRemain} 秒`);
+        return;
+      }
+      isNagging = true;
+      nagEndTime = now + SKILL_DURATION_MS;
+      nagCooldownEndTime = now + SKILL_COOLDOWN_MS;
+
+      playNagSound();
+      spawnNagBubble(dino.x, dino.y);
+      spawnFloatingText('📢 碎念不停！速度減慢 2 倍！', dino.x, 120, '#ab47bc');
+      updateSkinSkillButtonUI();
+    } else if (skin === 'MISSILE') {
+      if (isMissileBarrage) return;
+      const now = Date.now();
+      if (now < missileCooldownEndTime) {
+        const cdRemain = Math.ceil((missileCooldownEndTime - now) / 1000);
+        showToast(`⏳ 導彈裝填冷卻中，還需 ${cdRemain} 秒`);
+        return;
+      }
+      isMissileBarrage = true;
+      missileEndTime = now + SKILL_DURATION_MS;
+      missileCooldownEndTime = now + SKILL_COOLDOWN_MS;
+
+      playMissileLaunchSound();
+      spawnFloatingText('🚀 拋物線導彈齊射！', dino.x, 115, '#ff5252');
+      updateSkinSkillButtonUI();
+    } else if (skin === 'TESLA_CAR') {
+      if (isTeslaFlying || isTeslaDescending) return;
+      const now = Date.now();
+      if (now < teslaCooldownEndTime) {
+        const cdRemain = Math.ceil((teslaCooldownEndTime - now) / 1000);
+        showToast(`⏳ 沙斯拉推進器冷卻中，還需 ${cdRemain} 秒`);
+        return;
+      }
+      isTeslaFlying = true;
+      isTeslaDescending = false;
+      teslaFlyEndTime = now + SKILL_DURATION_MS;
+      teslaCooldownEndTime = now + SKILL_COOLDOWN_MS;
+      dino.isGrounded = false;
+      dino.isDucking = false;
+      dino.velocityY = 0;
+
+      screenShake = 9;
+      playTeslaTakeoffSound();
+      spawnTeslaFlameThrust(dino.x, dino.y, 26);
+      spawnFloatingText('🚗🔥 沙斯拉噴火起飛 5 秒！', dino.x, 110, '#ff6d00');
+      updateSkinSkillButtonUI();
+    }
+  }
+
+  function finishMinerDigSafely() {
+    isDigging = false;
+    landingGraceEndTime = Date.now() + 1500;
+
+    let clearedCount = 0;
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const obs = obstacles[i];
+      if (obs.x > dino.x - 60 && obs.x < dino.x + 420) {
+        spawnDirtParticles(obs.x + obs.width / 2, obs.y + obs.height / 2, 10);
+        obstacles.splice(i, 1);
+        clearedCount++;
+      }
+    }
+
+    dino.y = 148;
+    dino.velocityY = -5.5;
+    dino.isGrounded = false;
+    screenShake = 10;
+    playDigSound();
+    spawnDirtParticles(dino.x, groundOffset, 24);
+    if (clearedCount > 0) {
+      spawnFloatingText(`💥 破土震碎 ${clearedCount} 個障礙！`, dino.x, 120, '#ffd54f');
+    } else {
+      spawnFloatingText('⛏️ 安全破土而出！', dino.x, 120, '#ffd54f');
+    }
+    updateSkinSkillButtonUI();
+  }
+
+  skinSkillBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    activateSelectedSkinSkill();
+    skinSkillBtn.blur();
+  });
+
+  // ==========================================
+  // 秘密密技解鎖系統
+  // ==========================================
+  let isFlyCheatUnlocked = false;
+  let isFlyingCheat = false;
+  let flyEndTime = 0;
+  let landingGraceEndTime = 0;
+  let usedCheatThisRun = false;
+    hasUsedAdReviveThisRun = false;
+    closeAdRevivePrompt();
+    stopWatchingAd();
+  let boostMultiplier = 1.0;
+
+  let screenShake = 0;
+  let sonicFlashAlpha = 0;
+  let jetParticles = [];
+  let sonicRings = [];
+  let speedLines = [];
+  let afterimages = [];
+
+  function tryUnlockFlyCheat() {
+    const code = cheatCodeInput.value.trim().toLowerCase();
+    if (code === 'fly') {
+      isFlyCheatUnlocked = true;
+      cheatCodeBox.style.display = 'none';
+      cheatFlyBtn.style.display = 'inline-block';
+      cheatCodeInput.blur();
+      updateCheatButtonUI();
+      showToast('🔓 特殊模式已啟用！按 [F] 或按鈕啟動');
+    } else {
+      showToast('❌ 密技碼不正確');
+      cheatCodeInput.value = '';
+      cheatCodeInput.focus();
+    }
+  }
+
+  cheatUnlockBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    tryUnlockFlyCheat();
+    cheatUnlockBtn.blur();
+  });
+
+  cheatCodeInput.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      tryUnlockFlyCheat();
+    } else if (e.key === 'Escape') {
+      cheatCodeInput.blur();
+    }
+  });
+
+  cheatCodeInput.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+
+  function spawnJetBurst(x, y) {
+    screenShake = 14;
+    sonicFlashAlpha = 0.55;
+    sonicRings.push({ x: x + 20, y: y + 22, radius: 6, alpha: 1.0 });
+    for (let i = 0; i < 36; i++) {
+      const angle = (Math.PI * 0.65) + (Math.random() - 0.5) * 1.1;
+      const spd = 5 + Math.random() * 11;
+      jetParticles.push({
+        x: x + 4,
+        y: y + 18 + (Math.random() - 0.5) * 14,
+        vx: Math.cos(angle) * spd - 4,
+        vy: Math.sin(angle) * spd,
+        size: 3 + Math.random() * 5,
+        life: 1.0,
+        decay: 0.03 + Math.random() * 0.03,
+        color: ['#ffffff', '#ffd54f', '#ff6d00', '#00e5ff'][Math.floor(Math.random() * 4)]
+      });
+    }
+  }
+
+  function updateCheatButtonUI() {
+    if (!isFlyCheatUnlocked) {
+      cheatFlyBtn.style.display = 'none';
+      return;
+    }
+    cheatFlyBtn.style.display = 'inline-block';
+
+    if (isFlyingCheat) {
+      const remain = Math.max(0, (flyEndTime - Date.now()) / 1000).toFixed(1);
+      cheatFlyBtn.textContent = `🔥 暴衝噴射中 (${remain}s)`;
+      cheatFlyBtn.disabled = true;
+    } else if (gameState !== 'PLAYING') {
+      cheatFlyBtn.textContent = '🚀 噴射暴衝 10s [F]';
+      cheatFlyBtn.disabled = true;
+    } else {
+      cheatFlyBtn.textContent = usedCheatThisRun ? '🚀 再次暴衝 10s [F]' : '🚀 噴射暴衝 10s [F]';
+      cheatFlyBtn.disabled = false;
+    }
+  }
+
+  function activateCheatFly() {
+    if (!isFlyCheatUnlocked) return;
+    if (gameState !== 'PLAYING' || isModalOpen()) return;
+    if (isFlyingCheat) return;
+
+    if (isDigging) {
+      isDigging = false;
+      updateSkinSkillButtonUI();
+    }
+    if (isTeslaFlying || isTeslaDescending) {
+      isTeslaFlying = false;
+      isTeslaDescending = false;
+      updateSkinSkillButtonUI();
+    }
+
+    isFlyingCheat = true;
+    usedCheatThisRun = true;
+    flyEndTime = Date.now() + 10000;
+    boostMultiplier = 2.8;
+    dino.isGrounded = false;
+    dino.isDucking = false;
+    dino.velocityY = 0;
+
+    spawnJetBurst(dino.x, dino.y);
+    playCheatFlySound();
+    spawnFloatingText('🔥 SUPER SONIC BOOST!! 2.8x 暴衝!', dino.x, 78, '#ff6d00');
+    showToast('🚀 超音速噴射啟動！本局成績不計入排行榜');
+    updateCheatButtonUI();
+  }
+
+  cheatFlyBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    activateCheatFly();
+    cheatFlyBtn.blur();
+  });
+
+  // ==========================================
+  // 1. 玩家名稱管理、金幣商店購買確認、七日簽到 & 14 款造型系統
+  // ==========================================
+  const defaultStats = {
+    customName: localStorage.getItem('pixel_runner_username') || '',
+    totalCoins: 0,
+    totalScore: 0,
+    totalNearMiss: 0,
+    maxSingleScore: 0,
+    maxCombo: 0,
+    totalWishes: 0,
+    totalRainJumps: 0,
+    totalBirdDucks: 0,
+    gamesPlayed: 0,
+    unlockedSkins: ['DEFAULT'],
+    selectedSkin: 'DEFAULT',
+    checkInDay: 0,
+    lastCheckInDate: null
+  };
+
+  let savedRaw = JSON.parse(localStorage.getItem('dino_stats_v1')) || {};
+  let stats = { ...defaultStats, ...savedRaw };
+
+  const initialCookieCheckIn = getCheckInCookie();
+  if (initialCookieCheckIn) {
+    if ((initialCookieCheckIn.checkInDay || 0) > (stats.checkInDay || 0)) {
+      stats.checkInDay = initialCookieCheckIn.checkInDay;
+      stats.lastCheckInDate = initialCookieCheckIn.lastCheckInDate || stats.lastCheckInDate;
+    }
+    if (typeof initialCookieCheckIn.totalCoins === 'number' && initialCookieCheckIn.totalCoins > (stats.totalCoins || 0)) {
+      stats.totalCoins = initialCookieCheckIn.totalCoins;
+    }
+    if (initialCookieCheckIn.checkInDay >= 7 && !stats.unlockedSkins.includes('GENTLEMAN')) {
+      stats.unlockedSkins.push('GENTLEMAN');
+    }
+  }
+
+  updateCoinDisplay();
+
+  function getActivePlayerName() {
+    if (stats.customName && stats.customName.trim() !== '') {
+      return stats.customName.trim().slice(0, 10);
+    }
+    if (currentUser && currentUser.displayName) {
+      return currentUser.displayName.trim().slice(0, 10);
+    }
+    return '無名氏';
+  }
+
+  function updatePlayerNameDisplay() {
+    currentPlayerNameEl.textContent = getActivePlayerName();
+  }
+
+  function setPlayerName(newName) {
+    const cleanName = newName.trim().slice(0, 10) || '無名氏';
+    stats.customName = cleanName;
+    localStorage.setItem('pixel_runner_username', cleanName);
+    updatePlayerNameDisplay();
+    saveStats();
+  }
+
+  updatePlayerNameDisplay();
+
+  editNameBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const current = getActivePlayerName();
+    renameInput.value = current === '無名氏' ? '' : current;
+    renameModal.style.display = 'block';
+    setTimeout(() => renameInput.focus(), 50);
+  });
+
+  function confirmRename() {
+    const val = renameInput.value.trim();
+    if (!val) {
+      showToast('⚠️ 名稱不能為空白喔！');
+      renameInput.focus();
+      return;
+    }
+    setPlayerName(val);
+    renameModal.style.display = 'none';
+    renameInput.blur();
+    showToast(`✅ 名稱已更改為「${getActivePlayerName()}」`);
+  }
+
+  saveRenameBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    confirmRename();
+  });
+
+  cancelRenameBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    renameModal.style.display = 'none';
+    renameInput.blur();
+  });
+
+  renameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      confirmRename();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      renameModal.style.display = 'none';
+      renameInput.blur();
+    }
+  });
+
+  const SKIN_CONFIG = {
+    DEFAULT: {
+      name: '🦖 經典恐龍',
+      condText: () => '預設可用',
+      check: () => true
+    },
+    DUCK_PRO: {
+      name: '🥷 潛行忍者龍',
+      condText: () => `蹲閃翼龍 (${Math.min(5, stats.totalBirdDucks)}/5)`,
+      check: () => stats.totalBirdDucks >= 5
+    },
+    COOL: {
+      name: '🕶️ 墨鏡酷龍',
+      condText: () => `累計擦身 (${Math.min(10, stats.totalNearMiss)}/10)`,
+      check: () => stats.totalNearMiss >= 10
+    },
+    WIZARD: {
+      name: '🧙 星辰法師龍',
+      condText: () => `流星許願 (${Math.min(3, stats.totalWishes)}/3)`,
+      check: () => stats.totalWishes >= 3
+    },
+    RAIN_FROG: {
+      name: '🐸 雨衣青蛙龍',
+      condText: () => `雷雨跳躍 (${Math.min(30, stats.totalRainJumps)}/30)`,
+      check: () => stats.totalRainJumps >= 30
+    },
+    GENTLEMAN: {
+      name: '🎩 紳士恐龍',
+      condText: () => `500分或簽到7天 (${Math.min(500, stats.maxSingleScore)}/500)`,
+      check: () => stats.maxSingleScore >= 500 || (stats.checkInDay || 0) >= 7
+    },
+    COMBO_KING: {
+      name: '🔥 烈焰疾風龍',
+      condText: () => `擦身3連擊 (${Math.min(3, stats.maxCombo)}/3)`,
+      check: () => stats.maxCombo >= 3
+    },
+    ASTRONAUT: {
+      name: '🧑‍🚀 太空人恐龍',
+      condText: () => `單場1000分 (${Math.min(1000, stats.maxSingleScore)}/1000)`,
+      check: () => stats.maxSingleScore >= 1000
+    },
+    CYBER: {
+      name: '🤖 機械暴龍',
+      condText: () => `累積3000分 (${Math.min(3000, Math.floor(stats.totalScore))}/3000)`,
+      check: () => stats.totalScore >= 3000
+    },
+    MINER: {
+      name: '⛏️ 採礦恐龍',
+      cost: 3000,
+      skillDesc: '頭戴黃色安全帽與十字鎬，按 [E] 鑽地無敵 5 秒（冷卻 30 秒，破土震碎障礙）',
+      condText: () => '🪙 採礦恐龍 (3000)',
+      check: () => false
+    },
+    TEACHER: {
+      name: '👩‍🏫 老師',
+      cost: 3000,
+      skillDesc: '戴著學士帽與眼鏡，按 [E] 發動「碎念不停」5 秒（冷卻 30 秒，全場速度變慢 2 倍）',
+      condText: () => '🪙 老師 (3000)',
+      check: () => false
+    },
+    MISSILE: {
+      name: '🚀 導彈恐龍',
+      cost: 3000,
+      skillDesc: '背著導彈包包、手持發射器按鈕，按 [E] 發動「導彈齊射」5 秒（冷卻 30 秒），拋物線發射導彈把所有小恐龍與鳥全部炸飛！',
+      condText: () => '🪙 導彈恐龍 (3000)',
+      check: () => false
+    },
+    TESLA_CAR: {
+      name: '🚗 沙斯拉飛天車',
+      cost: 6000,
+      skillDesc: '小恐龍坐進冷軋不鏽鋼幾何稜角「沙」斯拉飛天車！一般跳躍車底自動噴氣（跳躍高度與距離與一般恐龍相同），按 [E] 發動「噴火起飛」5 秒（冷卻 30 秒），起飛與降落過程中撞到鳥和仙人掌完全不算！',
+      condText: () => '🪙 沙斯拉飛天車 (6000)',
+      check: () => false
+    },
+    GOLDEN: {
+      name: '👑 黃金傳說龍',
+      condText: () => `15場或8000分 (${stats.gamesPlayed}/15場)`,
+      check: () => stats.gamesPlayed >= 15 || stats.totalScore >= 8000
+    }
+  };
+
+  function openBuySkinModal(skinKey) {
+    const cfg = SKIN_CONFIG[skinKey];
+    if (!cfg || !cfg.cost) return;
+
+    pendingBuySkinKey = skinKey;
+    const currentCoins = Math.floor(stats.totalCoins || 0);
+    const canAfford = currentCoins >= cfg.cost;
+
+    buySkinTitle.textContent = `🛒 購買【${cfg.name}】`;
+    buySkinDesc.textContent = cfg.skillDesc || '確認要使用金幣購買此造型嗎？';
+    buySkinPriceBox.innerHTML = `
+      <div>造型價格：<b>🪙 ${cfg.cost.toLocaleString()} 金幣</b></div>
+      <div>目前持有：<b style="color: ${canAfford ? '#2e7d32' : '#d32f2f'};">🪙 ${currentCoins.toLocaleString()} 金幣</b></div>
+    `;
+
+    confirmBuyBtn.disabled = !canAfford;
+    confirmBuyBtn.style.opacity = canAfford ? '1' : '0.45';
+    confirmBuyBtn.style.cursor = canAfford ? 'pointer' : 'not-allowed';
+    confirmBuyBtn.textContent = canAfford ? `確認購買 (-${cfg.cost}🪙)` : '金幣不足';
+
+    buySkinModal.style.display = 'block';
+  }
+
+  confirmBuyBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!pendingBuySkinKey) return;
+    const cfg = SKIN_CONFIG[pendingBuySkinKey];
+    if (!cfg || !cfg.cost) return;
+
+    if ((stats.totalCoins || 0) < cfg.cost) {
+      showToast('❌ 金幣不足，無法購買！');
+      return;
+    }
+
+    stats.totalCoins -= cfg.cost;
+    if (!stats.unlockedSkins.includes(pendingBuySkinKey)) {
+      stats.unlockedSkins.push(pendingBuySkinKey);
+    }
+    stats.selectedSkin = pendingBuySkinKey;
+    isDigging = false;
+    isNagging = false;
+    isMissileBarrage = false;
+    isTeslaFlying = false;
+    isTeslaDescending = false;
+
+    buySkinModal.style.display = 'none';
+    pendingBuySkinKey = null;
+
+    saveStats();
+    showToast(`🎉 成功購買並裝備【${cfg.name}】！`);
+  });
+
+  cancelBuyBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    buySkinModal.style.display = 'none';
+    pendingBuySkinKey = null;
+  });
+
+  // ==========================================
+  // 📅 七日簽到 UI 渲染與領取邏輯
+  // ==========================================
+  function canCheckInToday() {
+    const today = getTodayDateStr();
+    return (stats.checkInDay || 0) < 7 && stats.lastCheckInDate !== today;
+  }
+
+  function updateCheckInUI() {
+    const currentDay = stats.checkInDay || 0;
+    const today = getTodayDateStr();
+    const canClaim = canCheckInToday();
+
+    checkinRedDot.style.display = canClaim ? 'block' : 'none';
+
+    if (currentUser) {
+      checkinStorageHint.textContent = `☁️ 已登入 Google (${getActivePlayerName()})：簽到進度自動同步至資料庫`;
+    } else {
+      checkinStorageHint.textContent = '🍪 未登入 Google：簽到進度自動存於 Cookie（登入後可同步至雲端）';
+    }
+
+    checkinGrid.innerHTML = '';
+    CHECKIN_REWARDS.forEach(item => {
+      const isClaimed = item.day <= currentDay;
+      const isTodayTarget = canClaim && item.day === currentDay + 1;
+
+      const card = document.createElement('div');
+      card.className = `checkin-card ${item.day === 7 ? 'day-7' : ''} ${isClaimed ? 'claimed' : ''} ${isTodayTarget ? 'today-target' : ''}`;
+
+      let statusHTML = '';
+      if (isClaimed) {
+        statusHTML = '<span class="checkin-status-tag">✅ 已領取</span>';
+      } else if (isTodayTarget) {
+        statusHTML = '<span class="checkin-status-tag">🎁 今日可領</span>';
+      }
+
+      card.innerHTML = `
+        <div class="checkin-day-title">第 ${item.day} 天</div>
+        <div class="checkin-icon">${item.icon}</div>
+        <div class="checkin-reward-label">${item.label}</div>
+        ${statusHTML}
+      `;
+      checkinGrid.appendChild(card);
+    });
+
+    if (currentDay >= 7) {
+      claimCheckinBtn.disabled = true;
+      claimCheckinBtn.textContent = '🎊 已完成全部 7 天簽到';
+    } else if (stats.lastCheckInDate === today) {
+      claimCheckinBtn.disabled = true;
+      claimCheckinBtn.textContent = '✅ 今日已簽到（明天再來）';
+    } else {
+      claimCheckinBtn.disabled = false;
+      const nextReward = CHECKIN_REWARDS[currentDay];
+      claimCheckinBtn.textContent = `立即簽到：領取第 ${nextReward.day} 天（${nextReward.label}）`;
+    }
+  }
+
+  function handleDailyCheckIn() {
+    const today = getTodayDateStr();
+    const currentDay = stats.checkInDay || 0;
+
+    if (currentDay >= 7) {
+      showToast('🎊 你已完成全部 7 天簽到囉！');
+      return;
+    }
+    if (stats.lastCheckInDate === today) {
+      showToast('✅ 今天已經簽到過了，明天再來！');
+      return;
+    }
+
+    const nextDay = currentDay + 1;
+    const reward = CHECKIN_REWARDS.find(r => r.day === nextDay);
+
+    stats.checkInDay = nextDay;
+    stats.lastCheckInDate = today;
+
+    if (reward.type === 'coins') {
+      stats.totalCoins = (stats.totalCoins || 0) + reward.amount;
+      playCoinSound();
+      showToast(`📅 第 ${nextDay} 天簽到成功！獲得 🪙 ${reward.amount.toLocaleString()} 金幣！`);
+    } else if (reward.type === 'skin') {
+      if (!stats.unlockedSkins.includes(reward.skinKey)) {
+        stats.unlockedSkins.push(reward.skinKey);
+      }
+      stats.selectedSkin = reward.skinKey;
+      isDigging = false;
+      isNagging = false;
+      isMissileBarrage = false;
+      isTeslaFlying = false;
+      isTeslaDescending = false;
+      playAchievementSound();
+      showToast('🎉 第 7 天簽到完成！成功解鎖並裝備【🎩 紳士恐龍】（可二段跳）！');
+    }
+
+    saveStats();
+    updateCheckInUI();
+  }
+
+  openCheckinBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    updateCheckInUI();
+    checkinModal.style.display = 'block';
+    openCheckinBtn.blur();
+  });
+
+  claimCheckinBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    handleDailyCheckIn();
+  });
+
+  closeCheckinBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    checkinModal.style.display = 'none';
+  });
+
+  function saveStats() {
+    localStorage.setItem('dino_stats_v1', JSON.stringify(stats));
+    updateSkinButtonsUI();
+    updateCoinDisplay();
+    updateSkinSkillButtonUI();
+    updateCheckInUI();
+
+    if (currentUser) {
+      const userStatsRef = ref(db, `users/${currentUser.uid}/stats`);
+      set(userStatsRef, {
+        ...stats,
+        totalScore: Math.floor(stats.totalScore),
+        totalCoins: Math.floor(stats.totalCoins || 0),
+        checkInDay: stats.checkInDay || 0,
+        lastCheckInDate: stats.lastCheckInDate || null,
+        displayName: getActivePlayerName(),
+        updatedAt: Date.now()
+      }).catch(err => console.error('雲端存檔失敗:', err));
+    } else {
+      setCheckInCookie({
+        checkInDay: stats.checkInDay || 0,
+        lastCheckInDate: stats.lastCheckInDate || null,
+        totalCoins: Math.floor(stats.totalCoins || 0)
+      });
+    }
+  }
+
+  async function syncCloudStats(user) {
+    try {
+      const userStatsRef = ref(db, `users/${user.uid}/stats`);
+      const snapshot = await get(userStatsRef);
+      const cookieCheckIn = getCheckInCookie();
+
+      if (snapshot.exists()) {
+        const cloudData = snapshot.val();
+        const mergedSkins = Array.from(new Set([
+          ...(stats.unlockedSkins || ['DEFAULT']),
+          ...(cloudData.unlockedSkins || ['DEFAULT'])
+        ]));
+
+        const localDay = Math.max(stats.checkInDay || 0, cookieCheckIn?.checkInDay || 0);
+        const cloudDay = cloudData.checkInDay || 0;
+        const mergedCheckInDay = Math.max(localDay, cloudDay);
+
+        const dateCandidates = [
+          stats.lastCheckInDate,
+          cookieCheckIn?.lastCheckInDate,
+          cloudData.lastCheckInDate
+        ].filter(Boolean).sort();
+        const mergedLastDate = dateCandidates.length > 0 ? dateCandidates[dateCandidates.length - 1] : null;
+
+        if (mergedCheckInDay >= 7 && !mergedSkins.includes('GENTLEMAN')) {
+          mergedSkins.push('GENTLEMAN');
+        }
+
+        const resolvedName = stats.customName || cloudData.customName || (user.displayName ? user.displayName.slice(0, 10) : '');
+
+        stats = {
+          customName: resolvedName,
+          totalCoins: Math.max(stats.totalCoins || 0, cloudData.totalCoins || 0, cookieCheckIn?.totalCoins || 0),
+          totalScore: Math.max(stats.totalScore, cloudData.totalScore || 0),
+          totalNearMiss: Math.max(stats.totalNearMiss, cloudData.totalNearMiss || 0),
+          maxSingleScore: Math.max(stats.maxSingleScore, cloudData.maxSingleScore || 0),
+          maxCombo: Math.max(stats.maxCombo, cloudData.maxCombo || 0),
+          totalWishes: Math.max(stats.totalWishes, cloudData.totalWishes || 0),
+          totalRainJumps: Math.max(stats.totalRainJumps, cloudData.totalRainJumps || 0),
+          totalBirdDucks: Math.max(stats.totalBirdDucks, cloudData.totalBirdDucks || 0),
+          gamesPlayed: Math.max(stats.gamesPlayed, cloudData.gamesPlayed || 0),
+          unlockedSkins: mergedSkins,
+          selectedSkin: cloudData.selectedSkin && mergedSkins.includes(cloudData.selectedSkin)
+            ? cloudData.selectedSkin
+            : stats.selectedSkin,
+          checkInDay: mergedCheckInDay,
+          lastCheckInDate: mergedLastDate
+        };
+      } else {
+        if (cookieCheckIn) {
+          stats.checkInDay = Math.max(stats.checkInDay || 0, cookieCheckIn.checkInDay || 0);
+          stats.lastCheckInDate = cookieCheckIn.lastCheckInDate || stats.lastCheckInDate;
+          stats.totalCoins = Math.max(stats.totalCoins || 0, cookieCheckIn.totalCoins || 0);
+        }
+        if (!stats.customName && user.displayName) {
+          stats.customName = user.displayName.slice(0, 10);
+        }
+      }
+
+      if (cookieCheckIn) {
+        clearCheckInCookie();
+      }
+
+      if (stats.customName) {
+        localStorage.setItem('pixel_runner_username', stats.customName);
+      }
+      updatePlayerNameDisplay();
+      updateCoinDisplay();
+      updateCheckInUI();
+      checkAchievements(stats.maxSingleScore);
+      saveStats();
+      showToast(`☁️ 已同步 ${getActivePlayerName()} 的雲端存檔與簽到進度！`);
+    } catch (error) {
+      console.error('讀取雲端存檔錯誤:', error);
+      showToast('⚠️ 雲端讀取失敗，請確認 Firebase 規則設定');
+    }
+  }
+
+  loginBtn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      console.error('Google 登入失敗:', error);
+      if (error.code === 'auth/unauthorized-domain') {
+        showToast('❌ 網域未授權！請至 Firebase 後台新增網域');
+      } else if (error.code === 'auth/operation-not-allowed') {
+        showToast('❌ 請先至 Firebase 後台啟用 Google 登入');
+      } else {
+        showToast('❌ 登入取消或發生錯誤');
+      }
+    }
+  });
+
+  logoutBtn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    await signOut(auth);
+    showToast('👋 已登出 Google 帳號');
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    if (user) {
+      loginBtn.style.display = 'none';
+      logoutBtn.style.display = 'inline-block';
+      userStatusText.textContent = '☁️ 雲端同步中';
+      if (user.photoURL) {
+        userAvatar.src = user.photoURL;
+        userAvatar.style.display = 'inline-block';
+      }
+      syncCloudStats(user);
+    } else {
+      loginBtn.style.display = 'inline-block';
+      logoutBtn.style.display = 'none';
+      userAvatar.style.display = 'none';
+      userStatusText.textContent = '☁️ 訪客模式';
+      updatePlayerNameDisplay();
+      updateCheckInUI();
+    }
+  });
+
+  let toastQueue = [];
+  let isToastShowing = false;
+  function showToast(msg) {
+    toastQueue.push(msg);
+    processToastQueue();
+  }
+
+  function processToastQueue() {
+    if (isToastShowing || toastQueue.length === 0) return;
+    isToastShowing = true;
+    const msg = toastQueue.shift();
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    playAchievementSound();
+    setTimeout(() => {
+      toastEl.classList.remove('show');
+      setTimeout(() => {
+        isToastShowing = false;
+        processToastQueue();
+      }, 450);
+    }, 2800);
+  }
+
+  function checkAchievements(currentRunScore = 0) {
+    let newlyUnlocked = false;
+    if (!usedCheatThisRun && currentRunScore > stats.maxSingleScore) {
+      stats.maxSingleScore = currentRunScore;
+    }
+
+    Object.keys(SKIN_CONFIG).forEach(skinKey => {
+      if (!stats.unlockedSkins.includes(skinKey) && SKIN_CONFIG[skinKey].check()) {
+        stats.unlockedSkins.push(skinKey);
+        showToast(`🏆 造型解鎖：【${SKIN_CONFIG[skinKey].name}】！`);
+        newlyUnlocked = true;
+      }
+    });
+
+    if (newlyUnlocked) saveStats();
+    else updateSkinButtonsUI();
+  }
+
+  function updateSkinButtonsUI() {
+    const buttons = document.querySelectorAll('.skin-btn');
+    const totalCount = Object.keys(SKIN_CONFIG).length;
+    progressTextEl.textContent = `${stats.unlockedSkins.length} / ${totalCount}`;
+
+    buttons.forEach(btn => {
+      const skin = btn.dataset.skin;
+      const cfg = SKIN_CONFIG[skin];
+      if (!cfg) return;
+
+      const isUnlocked = stats.unlockedSkins.includes(skin);
+      btn.classList.toggle('unlocked', isUnlocked);
+      btn.classList.toggle('active', stats.selectedSkin === skin);
+
+      if (isUnlocked) {
+        btn.classList.remove('purchasable');
+        btn.textContent = cfg.name;
+      } else if (cfg.cost) {
+        btn.classList.add('purchasable');
+        btn.textContent = cfg.condText();
+      } else {
+        btn.textContent = `🔒 ${cfg.condText()}`;
+      }
+    });
+  }
+
+  document.querySelectorAll('.skin-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const skin = btn.dataset.skin;
+      const cfg = SKIN_CONFIG[skin];
+      if (!cfg) return;
+
+      if (stats.unlockedSkins.includes(skin)) {
+        stats.selectedSkin = skin;
+        isDigging = false;
+        isNagging = false;
+        isMissileBarrage = false;
+        isTeslaFlying = false;
+        isTeslaDescending = false;
+        saveStats();
+        updateSkinSkillButtonUI();
+      } else if (cfg.cost) {
+        openBuySkinModal(skin);
+      } else {
+        showToast(`🔒 解鎖條件：${btn.title}`);
+      }
+    });
+  });
+
+  checkAchievements(stats.maxSingleScore);
+  updateSkinButtonsUI();
+  updateCheatButtonUI();
+  updateSkinSkillButtonUI();
+  updateCheckInUI();
+
+  function isModalOpen() {
+    return (
+      nameModal.style.display === 'block' ||
+      renameModal.style.display === 'block' ||
+      buySkinModal.style.display === 'block' ||
+      checkinModal.style.display === 'block' ||
+      adReviveModal.style.display === 'block' ||
+      isWatchingAd ||
+      document.activeElement === nameInput ||
+      document.activeElement === renameInput ||
+      document.activeElement === cheatCodeInput
+    );
+  }
+
+  // ==========================================
+  // 天氣與特殊事件系統
+  // ==========================================
+  let weather = 'CLEAR';
+  let isNight = false;
+  let lightningAlpha = 0;
+
+  let rainDrops = Array.from({length: 65}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * 210,
+    len: 8 + Math.random() * 6,
+    speed: 9 + Math.random() * 4
+  }));
+
+  let shootingStars = [];
+  let volcanoMeteors = [];
+  let floatingTexts = [];
+  let doubleJumpRings = [];
+
+  function spawnFloatingText(text, x, y, color = '#ff9800') {
+    floatingTexts.push({ text, x, y, alpha: 1.0, color });
+  }
+
+  function updateWeatherState(currentScoreInt) {
+    const phase = Math.floor(currentScoreInt / 400) % 4;
+    let targetWeather = 'CLEAR';
+    let targetNight = false;
+
+    if (phase === 0) {
+      targetWeather = 'CLEAR';
+      targetNight = false;
+    } else if (phase === 1) {
+      targetWeather = 'RAIN';
+      targetNight = false;
+    } else if (phase === 2) {
+      targetWeather = 'METEOR_SHOWER';
+      targetNight = true;
+    } else if (phase === 3) {
+      targetWeather = currentScoreInt >= 800 ? 'VOLCANO' : 'METEOR_SHOWER';
+      targetNight = true;
+    }
+
+    if (weather !== targetWeather || isNight !== targetNight) {
+      weather = targetWeather;
+      isNight = targetNight;
+      document.body.classList.remove('night', 'meteor-mode');
+      if (weather === 'VOLCANO') {
+        document.body.classList.add('meteor-mode');
+        spawnFloatingText('🌋 警告：火山隕石雨來襲！', canvas.width / 2 - 120, 75, '#ff5252');
+      } else if (isNight) {
+        document.body.classList.add('night');
+        if (weather === 'METEOR_SHOWER') {
+          spawnFloatingText('☄️ 流星雨之夜：看到流星快跳躍！', canvas.width / 2 - 140, 75, '#80d8ff');
+        }
+      } else if (weather === 'RAIN') {
+        spawnFloatingText('⛈️ 像素雷雨天來臨！', canvas.width / 2 - 90, 75, '#4fc3f7');
+      }
+    }
+  }
+
+  // ==========================================
+  // 雙層視差背景
+  // ==========================================
+  const groundOffset = 210;
+
+  const LANDMARK_TYPES = [
+    'TAIPEI_101',
+    'EIFFEL',
+    'TOKYO_TOWER',
+    'EMPIRE_STATE',
+    'BIG_BEN',
+    'SYDNEY_OPERA',
+    'PYRAMIDS'
+  ];
+  let landmarkQueue = [...LANDMARK_TYPES];
+  let nextLandmarkScore = 100;
+  let pendingLandmark = false;
+
+  function createCityElement(startX, forceNormal = false) {
+    if (!forceNormal && pendingLandmark) {
+      pendingLandmark = false;
+      if (landmarkQueue.length === 0) {
+        landmarkQueue = [...LANDMARK_TYPES];
+      }
+      const idx = Math.floor(Math.random() * landmarkQueue.length);
+      const type = landmarkQueue.splice(idx, 1)[0];
+
+      const widths = {
+        TAIPEI_101: 38,
+        EIFFEL: 48,
+        TOKYO_TOWER: 44,
+        EMPIRE_STATE: 36,
+        BIG_BEN: 28,
+        SYDNEY_OPERA: 68,
+        PYRAMIDS: 76
+      };
+      return {
+        x: startX,
+        width: widths[type] || 40,
+        type: type
+      };
+    }
+
+    const w = 24 + Math.floor(Math.random() * 24);
+    const h = 24 + Math.floor(Math.random() * 44);
+    return {
+      x: startX,
+      width: w,
+      height: h,
+      type: 'NORMAL',
+      hasAntenna: Math.random() > 0.65,
+      windows: Array.from({length: Math.floor(h / 12)}, (_, row) => ({
+        row,
+        lit: Math.random() > 0.4
+      }))
+    };
+  }
+
+  let cityBuildings = [];
+  function initCityBuildings() {
+    cityBuildings = [];
+    let nextCityX = 20;
+    while (nextCityX < canvas.width + 250) {
+      const item = createCityElement(nextCityX, true);
+      cityBuildings.push(item);
+      nextCityX += item.width + 10 + Math.floor(Math.random() * 16);
+    }
+  }
+  initCityBuildings();
+
+  let clouds = Array.from({length: 4}, (_, i) => ({
+    x: 150 + i * 220 + Math.random() * 60,
+    y: 45 + Math.random() * 55
+  }));
+
+  let terrainBumps = Array.from({length: 5}, (_, i) => ({
+    x: 100 + i * 190 + Math.random() * 50,
+    type: Math.random() > 0.4 ? 'HILL' : 'PIT',
+    width: 24 + Math.floor(Math.random() * 16)
+  }));
+
+  let groundDots = Array.from({length: 30}, () => ({
+    x: Math.random() * canvas.width,
+    y: groundOffset + 5 + Math.random() * 18,
+    size: Math.random() > 0.5 ? 2 : 4
+  }));
+
+  const stars = Array.from({length: 20}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * 110,
+    size: Math.random() > 0.5 ? 2 : 3
+  }));
+
+  function drawCityBackground() {
+    const cityColor = isNight ? 'rgba(232, 234, 237, 0.16)' : 'rgba(83, 83, 83, 0.17)';
+    const accentColor = isNight ? 'rgba(255, 224, 102, 0.45)' : 'rgba(83, 83, 83, 0.28)';
+    const bgColor = weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7');
+
+    cityBuildings.forEach(b => {
+      const bx = Math.floor(b.x);
+      ctx.fillStyle = cityColor;
+
+      if (b.type === 'TAIPEI_101') {
+        ctx.fillRect(bx + 6, groundOffset - 22, 26, 22);
+        for (let i = 0; i < 6; i++) {
+          const segY = groundOffset - 32 - i * 10;
+          ctx.fillRect(bx + 8, segY, 22, 8);
+          ctx.fillRect(bx + 10, segY + 8, 18, 2);
+          if (isNight) {
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(105, 240, 174, 0.45)' : 'rgba(255, 238, 88, 0.45)';
+            ctx.fillRect(bx + 12, segY + 2, 14, 2);
+            ctx.fillStyle = cityColor;
+          }
+        }
+        ctx.fillRect(bx + 13, groundOffset - 98, 12, 6);
+        ctx.fillRect(bx + 17, groundOffset - 114, 4, 16);
+        ctx.fillRect(bx + 18, groundOffset - 122, 2, 8);
+
+      } else if (b.type === 'EIFFEL') {
+        ctx.fillRect(bx + 2, groundOffset - 14, 10, 14);
+        ctx.fillRect(bx + 36, groundOffset - 14, 10, 14);
+        ctx.fillRect(bx + 6, groundOffset - 28, 10, 14);
+        ctx.fillRect(bx + 32, groundOffset - 28, 10, 14);
+        ctx.fillRect(bx + 6, groundOffset - 32, 36, 4);
+        ctx.fillRect(bx + 12, groundOffset - 56, 24, 24);
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(bx + 19, groundOffset - 52, 10, 18);
+        ctx.fillStyle = cityColor;
+        ctx.fillRect(bx + 12, groundOffset - 60, 24, 4);
+        ctx.fillRect(bx + 17, groundOffset - 86, 14, 26);
+        ctx.fillRect(bx + 20, groundOffset - 104, 8, 18);
+        ctx.fillRect(bx + 23, groundOffset - 116, 2, 12);
+
+      } else if (b.type === 'TOKYO_TOWER') {
+        ctx.fillRect(bx + 2, groundOffset - 16, 12, 16);
+        ctx.fillRect(bx + 30, groundOffset - 16, 12, 16);
+        ctx.fillRect(bx + 8, groundOffset - 38, 28, 22);
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(bx + 15, groundOffset - 32, 14, 16);
+        ctx.fillStyle = cityColor;
+        ctx.fillRect(bx + 10, groundOffset - 44, 24, 6);
+        ctx.fillRect(bx + 15, groundOffset - 76, 14, 32);
+        ctx.fillRect(bx + 14, groundOffset - 81, 16, 5);
+        ctx.fillRect(bx + 19, groundOffset - 102, 6, 21);
+        ctx.fillRect(bx + 21, groundOffset - 116, 2, 14);
+        ctx.fillStyle = isNight ? 'rgba(255, 110, 64, 0.55)' : 'rgba(216, 67, 21, 0.25)';
+        ctx.fillRect(bx + 12, groundOffset - 42, 20, 2);
+        ctx.fillRect(bx + 16, groundOffset - 79, 12, 2);
+
+      } else if (b.type === 'EMPIRE_STATE') {
+        ctx.fillRect(bx + 2, groundOffset - 24, 32, 24);
+        ctx.fillRect(bx + 6, groundOffset - 56, 24, 32);
+        ctx.fillRect(bx + 9, groundOffset - 88, 18, 32);
+        ctx.fillRect(bx + 13, groundOffset - 100, 10, 12);
+        ctx.fillRect(bx + 17, groundOffset - 118, 2, 18);
+        ctx.fillStyle = accentColor;
+        for (let wy = groundOffset - 82; wy < groundOffset - 10; wy += 8) {
+          ctx.fillRect(bx + 12, wy, 2, 4);
+          ctx.fillRect(bx + 17, wy, 2, 4);
+          ctx.fillRect(bx + 22, wy, 2, 4);
+        }
+
+      } else if (b.type === 'BIG_BEN') {
+        ctx.fillRect(bx + 4, groundOffset - 68, 20, 68);
+        ctx.fillRect(bx + 2, groundOffset - 86, 24, 18);
+        ctx.fillStyle = isNight ? 'rgba(255, 245, 157, 0.65)' : bgColor;
+        ctx.fillRect(bx + 8, groundOffset - 82, 12, 10);
+        ctx.fillStyle = cityColor;
+        ctx.fillRect(bx + 13, groundOffset - 80, 2, 4);
+        ctx.fillRect(bx + 13, groundOffset - 77, 4, 2);
+        ctx.fillRect(bx + 6, groundOffset - 94, 16, 8);
+        ctx.fillRect(bx + 10, groundOffset - 102, 8, 8);
+        ctx.fillRect(bx + 13, groundOffset - 110, 2, 8);
+
+      } else if (b.type === 'SYDNEY_OPERA') {
+        ctx.fillRect(bx + 2, groundOffset - 10, 64, 10);
+        ctx.fillRect(bx + 8, groundOffset - 22, 22, 12);
+        ctx.fillRect(bx + 12, groundOffset - 32, 14, 10);
+        ctx.fillRect(bx + 16, groundOffset - 38, 6, 6);
+        ctx.fillRect(bx + 28, groundOffset - 20, 20, 10);
+        ctx.fillRect(bx + 32, groundOffset - 28, 12, 8);
+        ctx.fillRect(bx + 36, groundOffset - 33, 5, 5);
+        ctx.fillRect(bx + 46, groundOffset - 17, 16, 7);
+        ctx.fillRect(bx + 50, groundOffset - 22, 8, 5);
+
+      } else if (b.type === 'PYRAMIDS') {
+        for (let step = 0; step < 9; step++) {
+          const w = 48 - step * 5;
+          ctx.fillRect(bx + 2 + step * 2.5, groundOffset - (step + 1) * 5, w, 5);
+        }
+        for (let step = 0; step < 6; step++) {
+          const w = 32 - step * 5;
+          ctx.fillRect(bx + 42 + step * 2.5, groundOffset - (step + 1) * 5, w, 5);
+        }
+
+      } else {
+        const by = groundOffset - b.height;
+        ctx.fillRect(bx, by, b.width, b.height);
+
+        if (b.hasAntenna) {
+          ctx.fillRect(bx + Math.floor(b.width / 2) - 1, by - 10, 2, 10);
+        }
+
+        ctx.fillStyle = accentColor;
+        b.windows.forEach(win => {
+          if (win.lit) {
+            const wy = by + 6 + win.row * 10;
+            if (wy + 4 < groundOffset - 4) {
+              ctx.fillRect(bx + 5, wy, 4, 4);
+              if (b.width > 30) {
+                ctx.fillRect(bx + b.width - 9, wy, 4, 4);
+              }
+            }
+          }
+        });
+      }
+    });
+  }
+
+  function drawCloud(cloud) {
+    if (weather === 'RAIN') {
+      ctx.fillStyle = '#757575';
+    } else {
+      ctx.fillStyle = isNight ? 'rgba(232, 234, 237, 0.25)' : '#dcdcdc';
+    }
+    const cx = Math.floor(cloud.x);
+    const cy = Math.floor(cloud.y);
+    ctx.fillRect(cx + 12, cy, 16, 4);
+    ctx.fillRect(cx + 6, cy + 4, 28, 4);
+    ctx.fillRect(cx, cy + 8, 42, 6);
+    ctx.fillRect(cx + 4, cy + 14, 34, 3);
+  }
+
+  function drawTerrain(themeColor, bgColor) {
+    ctx.fillStyle = themeColor;
+    ctx.fillRect(0, groundOffset, canvas.width, 2);
+
+    terrainBumps.forEach(bump => {
+      const bx = Math.floor(bump.x);
+      if (bump.type === 'HILL') {
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(bx + 2, groundOffset, bump.width - 4, 2);
+        ctx.fillStyle = themeColor;
+        ctx.fillRect(bx + 2, groundOffset - 2, 4, 2);
+        ctx.fillRect(bx + 6, groundOffset - 4, bump.width - 12, 2);
+        ctx.fillRect(bx + bump.width - 6, groundOffset - 2, 4, 2);
+      } else {
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(bx + 2, groundOffset, bump.width - 4, 2);
+        ctx.fillStyle = themeColor;
+        ctx.fillRect(bx + 2, groundOffset + 2, 4, 2);
+        ctx.fillRect(bx + 6, groundOffset + 4, bump.width - 12, 2);
+        ctx.fillRect(bx + bump.width - 6, groundOffset + 2, 4, 2);
+      }
+    });
+
+    ctx.fillStyle = themeColor;
+    groundDots.forEach(dot => {
+      ctx.fillRect(dot.x, dot.y, dot.size, 1);
+    });
+  }
+
+  // ==========================================
+  // 音效系統
+  // ==========================================
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playSound(freq, type, duration, gainVal = 0.08) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function playJumpSound() { playSound(400, 'square', 0.1); }
+  function playTeslaJumpJetSound() {
+    playSound(380, 'square', 0.09, 0.07);
+    setTimeout(() => playSound(180, 'sawtooth', 0.14, 0.05), 35);
+  }
+  function playTeslaTakeoffSound() {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(520, audioCtx.currentTime + 0.35);
+    gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.4);
+  }
+  function playDoubleJumpSound() {
+    playSound(520, 'square', 0.08, 0.08);
+    setTimeout(() => playSound(740, 'square', 0.11, 0.08), 55);
+  }
+  function playHitSound() { playSound(150, 'sawtooth', 0.25); }
+  function playScoreSound() { playSound(850, 'sine', 0.15); }
+  function playNearMissSound() { playSound(660, 'triangle', 0.12, 0.1); }
+
+  function playCoinSound() {
+    playSound(988, 'sine', 0.08, 0.05);
+    setTimeout(() => playSound(1319, 'sine', 0.15, 0.05), 65);
+  }
+
+  function playDigSound() {
+    playSound(140, 'square', 0.12, 0.1);
+    setTimeout(() => playSound(100, 'sawtooth', 0.16, 0.1), 80);
+  }
+
+  function playNagSound() {
+    playSound(520, 'triangle', 0.07, 0.07);
+    setTimeout(() => playSound(640, 'triangle', 0.07, 0.07), 75);
+    setTimeout(() => playSound(480, 'triangle', 0.09, 0.07), 150);
+  }
+
+  function playMissileLaunchSound() {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(170, audioCtx.currentTime + 0.22);
+    gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.24);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.24);
+  }
+
+  function playExplosionSound() {
+    playSound(110, 'sawtooth', 0.22, 0.12);
+    setTimeout(() => playSound(75, 'square', 0.25, 0.1), 40);
+  }
+
+  function playCheatFlySound() {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc1 = audioCtx.createOscillator();
+    const gain1 = audioCtx.createGain();
+    osc1.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(110, audioCtx.currentTime);
+    osc1.frequency.exponentialRampToValueAtTime(680, audioCtx.currentTime + 0.45);
+    gain1.gain.setValueAtTime(0.14, audioCtx.currentTime);
+    gain1.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+    osc1.connect(gain1);
+    gain1.connect(audioCtx.destination);
+    osc1.start();
+    osc1.stop(audioCtx.currentTime + 0.5);
+
+    setTimeout(() => playSound(880, 'square', 0.18, 0.07), 120);
+  }
+
+  function playJetThrusterHum() {
+    playSound(95 + Math.random() * 35, 'sawtooth', 0.09, 0.035);
+  }
+
+  function playAchievementSound() {
+    playSound(523, 'square', 0.1, 0.08);
+    setTimeout(() => playSound(659, 'square', 0.1, 0.08), 90);
+    setTimeout(() => playSound(784, 'square', 0.2, 0.08), 180);
+  }
+
+  // ==========================================
+  // 2. 恐龍物件（14 款造型，包含「沙」斯拉飛天車）
+  // ==========================================
+  let nearMissCombo = 0;
+
+  function drawMinerPickaxe(x, y, isSpinning = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (isSpinning) {
+      ctx.rotate(frameCount * 0.45);
+    } else {
+      ctx.rotate(-0.35 + Math.sin(frameCount * 0.18) * 0.15);
+    }
+    ctx.fillStyle = '#8d6e63';
+    ctx.fillRect(-2, -10, 3, 18);
+    ctx.fillStyle = '#b0bec5';
+    ctx.fillRect(-10, -10, 19, 3);
+    ctx.fillRect(-12, -8, 3, 2);
+    ctx.fillRect(8, -8, 3, 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-8, -10, 6, 1);
+    ctx.restore();
+  }
+
+  function drawTeacherPointer(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    const wave = isNagging ? Math.sin(frameCount * 0.55) * 0.55 : Math.sin(frameCount * 0.15) * 0.15;
+    ctx.rotate(-0.55 + wave);
+    ctx.fillStyle = '#d7ccc8';
+    ctx.fillRect(-1, -16, 2, 20);
+    ctx.fillStyle = '#e53935';
+    ctx.fillRect(-1, -18, 2, 3);
+    ctx.restore();
+  }
+
+  function drawMissileBackpackAndTrigger(x, y, isDuckingPose = false) {
+    ctx.save();
+    if (isDuckingPose) {
+      ctx.fillStyle = '#33691e';
+      ctx.fillRect(x + 8, y + 3, 20, 9);
+      ctx.fillStyle = '#558b2f';
+      ctx.fillRect(x + 10, y + 5, 16, 2);
+      ctx.fillStyle = '#e53935';
+      ctx.fillRect(x + 2, y + 4, 6, 3);
+      ctx.fillRect(x + 4, y + 8, 5, 3);
+      ctx.fillStyle = '#ffd54f';
+      ctx.fillRect(x + 6, y + 4, 2, 7);
+
+      ctx.fillStyle = '#37474f';
+      ctx.fillRect(x + 34, y + 14, 7, 6);
+      ctx.fillStyle = '#90a4ae';
+      ctx.fillRect(x + 36, y + 10, 1, 4);
+      ctx.fillStyle = isMissileBarrage ? '#00e676' : '#ff1744';
+      ctx.fillRect(x + 36, y + 12, 3, 2);
+    } else {
+      ctx.fillStyle = '#33691e';
+      ctx.fillRect(x + 1, y + 11, 10, 18);
+      ctx.fillStyle = '#558b2f';
+      ctx.fillRect(x + 3, y + 13, 6, 14);
+      ctx.fillStyle = '#263238';
+      ctx.fillRect(x + 11, y + 15, 6, 2);
+      ctx.fillRect(x + 11, y + 23, 6, 2);
+
+      ctx.fillStyle = '#cfd8dc';
+      ctx.fillRect(x + 2, y + 7, 3, 4);
+      ctx.fillRect(x + 7, y + 7, 3, 4);
+      ctx.fillStyle = '#e53935';
+      ctx.fillRect(x + 2, y + 4, 3, 3);
+      ctx.fillRect(x + 7, y + 4, 3, 3);
+
+      ctx.fillStyle = '#37474f';
+      ctx.fillRect(x + 31, y + 19, 7, 8);
+      ctx.fillStyle = '#90a4ae';
+      ctx.fillRect(x + 36, y + 13, 1, 6);
+      ctx.fillRect(x + 35, y + 12, 3, 1);
+      if (isMissileBarrage) {
+        ctx.fillStyle = '#ff9100';
+        ctx.fillRect(x + 32, y + 18, 4, 1);
+      } else {
+        ctx.fillStyle = '#ff1744';
+        ctx.fillRect(x + 32, y + 17, 4, 2);
+      }
+    }
+    ctx.restore();
+  }
+
+  // ==========================================
+  // 🚗 繪製「沙」斯拉飛天車（高度還原真實特斯拉 Cybertruck 稜角不鏽鋼車身 + 駕駛座小恐龍）
+  // ==========================================
+  function drawTeslaFlyingCar(dx, dy, isDuckingPose, isDead) {
+    ctx.save();
+
+    const bgColor = weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7');
+    const isAirborne = !dino.isGrounded || isTeslaFlying || isTeslaDescending;
+
+    // 大招起飛時整體機身微仰起飛姿態
+    if (isTeslaFlying && gameState === 'PLAYING') {
+      const remainMs = teslaFlyEndTime - Date.now();
+      if (remainMs < 1100 && Math.floor(frameCount / 4) % 2 === 0) {
+        ctx.globalAlpha = 0.65;
+      }
+      ctx.translate(dx + 26, dy + 26);
+      ctx.rotate(-0.14);
+      ctx.translate(-(dx + 26), -(dy + 26));
+    } else if (isTeslaDescending && gameState === 'PLAYING') {
+      ctx.translate(dx + 26, dy + 26);
+      ctx.rotate(0.08);
+      ctx.translate(-(dx + 26), -(dy + 26));
+    }
+
+    // 蹲下低趴競速模式（高度壓低至 184 附近，完整避開高飛翼龍）
+    const carBaseY = isDuckingPose ? 186 : dy + 16;
+    const roofPeakY = isDuckingPose ? 179 : dy + 5;
+    const carLeft = dx - 6;
+    const carWidth = 62;
+
+    // 1. 大招噴火起飛火焰（車尾與車底熊熊烈焰）
+    if ((isTeslaFlying || isTeslaDescending) && gameState === 'PLAYING') {
+      const flameLen = isTeslaFlying ? (18 + Math.random() * 14) : (8 + Math.random() * 6);
+      // 車尾主推進噴火
+      ctx.fillStyle = '#ff1744';
+      ctx.beginPath();
+      ctx.moveTo(carLeft + 1, carBaseY + 6);
+      ctx.lineTo(carLeft - flameLen, carBaseY + 11);
+      ctx.lineTo(carLeft + 1, carBaseY + 16);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ffd54f';
+      ctx.beginPath();
+      ctx.moveTo(carLeft + 1, carBaseY + 8);
+      ctx.lineTo(carLeft - flameLen * 0.6, carBaseY + 11);
+      ctx.lineTo(carLeft + 1, carBaseY + 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // 車底雙噴嘴垂直火焰
+      const downFlame = isTeslaFlying ? (10 + Math.random() * 8) : (5 + Math.random() * 4);
+      ctx.fillStyle = '#ff6d00';
+      ctx.fillRect(carLeft + 11, carBaseY + 21, 7, downFlame);
+      ctx.fillRect(carLeft + 41, carBaseY + 21, 7, downFlame);
+      ctx.fillStyle = '#fff59d';
+      ctx.fillRect(carLeft + 13, carBaseY + 21, 3, downFlame * 0.65);
+      ctx.fillRect(carLeft + 43, carBaseY + 21, 3, downFlame * 0.65);
+    } else if (!dino.isGrounded && !isDead && gameState === 'PLAYING') {
+      // 2. 一般跳躍時：車底噴出藍色與亮白推進氣流
+      const jetLen = 8 + Math.random() * 7;
+      ctx.fillStyle = '#00e5ff';
+      ctx.fillRect(carLeft + 11, carBaseY + 22, 6, jetLen);
+      ctx.fillRect(carLeft + 41, carBaseY + 22, 6, jetLen);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(carLeft + 13, carBaseY + 22, 2, jetLen * 0.65);
+      ctx.fillRect(carLeft + 43, carBaseY + 22, 2, jetLen * 0.65);
+    }
+
+    // 3. 坐在「沙」斯拉飛天車開放式座艙裡面的小恐龍
+    const dinoSeatX = dx + 13;
+    const dinoHeadY = isDuckingPose ? (roofPeakY + 2) : (dy - 1);
+    const dinoColor = isNight ? '#81c784' : '#388e3c';
+
+    // 小恐龍身體與駕駛座靠背
+    ctx.fillStyle = '#263238';
+    ctx.fillRect(dinoSeatX - 2, dinoHeadY + 10, 5, 11); // 賽車椅背
+
+    ctx.fillStyle = dinoColor;
+    ctx.fillRect(dinoSeatX + 3, dinoHeadY + 11, 13, 10); // 小恐龍上半身
+    ctx.fillRect(dinoSeatX + 5, dinoHeadY, 17, 13);      // 小恐龍頭部
+    ctx.fillRect(dinoSeatX + 8, dinoHeadY + 9, 13, 3);   // 下顎
+
+    // 小恐龍眼睛（戴賽車護目鏡或正常眼神）
+    if (isDead) {
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(dinoSeatX + 8, dinoHeadY + 3, 4, 4);
+      ctx.fillStyle = dinoColor;
+      ctx.fillRect(dinoSeatX + 9, dinoHeadY + 4, 2, 2);
+    } else {
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(dinoSeatX + 8, dinoHeadY + 3, 3, 3);
+      // 紅色熱血賽車圍巾飄揚
+      ctx.fillStyle = '#ff1744';
+      ctx.fillRect(dinoSeatX + 3, dinoHeadY + 11, 14, 2);
+      const scarfWave = (frameCount % 6 < 3) ? 0 : 2;
+      ctx.fillRect(dinoSeatX - 3, dinoHeadY + 10 + scarfWave, 6, 2);
+    }
+
+    // 小恐龍雙手握著方向盤
+    ctx.fillStyle = dinoColor;
+    ctx.fillRect(dinoSeatX + 15, dinoHeadY + 13, 6, 3);
+    ctx.fillStyle = '#111111';
+    ctx.fillRect(dinoSeatX + 20, dinoHeadY + 10, 2, 7); // 方向盤
+
+    // 4. 「沙」斯拉飛天車主體（真實 Cybertruck 冷軋不鏽鋼幾何三角車頂 + 銳利折線車身）
+    // 上半部三角幾何車頂框（後方貨斗蓋 -> 最高點 B 柱 -> 前擋風玻璃斜線）
+    ctx.fillStyle = isNight ? '#b0bec5' : '#90a4ae';
+    ctx.beginPath();
+    ctx.moveTo(carLeft + 2, carBaseY + 2);               // 車尾貨斗頂端
+    ctx.lineTo(carLeft + 26, roofPeakY);                  // 招牌三角形車頂最高點
+    ctx.lineTo(carLeft + 56, carBaseY + 5);               // 車頭引擎蓋前端
+    ctx.lineTo(carLeft + 2, carBaseY + 5);
+    ctx.closePath();
+    ctx.fill();
+
+    // 開放式天窗與側窗黑色玻璃框（讓座艙裡的小恐龍清晰可見）
+    ctx.fillStyle = 'rgba(28, 38, 46, 0.78)';
+    ctx.beginPath();
+    ctx.moveTo(carLeft + 18, carBaseY + 4);
+    ctx.lineTo(carLeft + 26, roofPeakY + 2);
+    ctx.lineTo(carLeft + 46, carBaseY + 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // 車頂銀色金屬 A 柱 / B 柱外框線條（強化 Cybertruck 幾何折角感）
+    ctx.strokeStyle = isNight ? '#eceff1' : '#455a64';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(carLeft + 2, carBaseY + 2);
+    ctx.lineTo(carLeft + 26, roofPeakY);
+    ctx.lineTo(carLeft + 57, carBaseY + 5);
+    ctx.stroke();
+
+    // 下半部冷軋不鏽鋼主車身（雙色金屬明暗面）
+    ctx.fillStyle = isNight ? '#cfd8dc' : '#b0bec5';
+    ctx.fillRect(carLeft + 1, carBaseY + 4, carWidth - 2, 8);
+
+    ctx.fillStyle = isNight ? '#78909c' : '#607d8b';
+    ctx.fillRect(carLeft + 2, carBaseY + 12, carWidth - 4, 7);
+
+    // 招牌腰線高光折線
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(carLeft + 2, carBaseY + 4, carWidth - 4, 1.5);
+
+    // 5. 車門上的「沙」斯拉（Tesla）經典 T 字金屬標誌
+    const logoX = carLeft + 28;
+    const logoY = carBaseY + 7;
+    ctx.fillStyle = isNight ? '#111111' : '#263238';
+    ctx.fillRect(logoX, logoY, 7, 1.5);     // T 字頂橫槓
+    ctx.fillRect(logoX + 2.5, logoY + 1.5, 2, 5.5); // T 字豎槓
+
+    // 6. 前後貫穿式 LED 燈條（Cybertruck 最具辨識度的車頭白光 + 車尾紅光）
+    // 車頭日行燈白光 LED 條
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(carLeft + carWidth - 5, carBaseY + 5, 5, 2.5);
+    ctx.fillStyle = '#00e5ff';
+    ctx.fillRect(carLeft + carWidth - 2, carBaseY + 5, 2, 2.5);
+
+    // 車尾貫穿式紅色 LED 尾燈條
+    ctx.fillStyle = '#ff1744';
+    ctx.fillRect(carLeft, carBaseY + 3, 4, 3);
+
+    // 7. 梯形越野輪拱與黑化全地形輪胎（空中飛行時輪胎微收起並發出懸浮藍光）
+    const wheelY = carBaseY + (isDuckingPose ? 13 : 16);
+    const wheelRadius = isDuckingPose ? 5.5 : 6.5;
+    const frontWheelX = carLeft + 47;
+    const rearWheelX = carLeft + 14;
+
+    // 梯形輪拱護板
+    ctx.fillStyle = '#212121';
+    ctx.fillRect(rearWheelX - 8, wheelY - 5, 16, 6);
+    ctx.fillRect(frontWheelX - 8, wheelY - 5, 16, 6);
+
+    [rearWheelX, frontWheelX].forEach(wx => {
+      // 輪胎外圈
+      ctx.fillStyle = '#141414';
+      ctx.beginPath();
+      ctx.arc(wx, wheelY + 2, wheelRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 幾何輪框蓋
+      ctx.fillStyle = isAirborne ? '#00e5ff' : '#90a4ae';
+      ctx.beginPath();
+      ctx.arc(wx, wheelY + 2, wheelRadius * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 輪胎滾動輻條動態
+      if (!isDead) {
+        const spokeOffset = (frameCount % 4 < 2) ? 0 : 1;
+        ctx.fillStyle = '#263238';
+        ctx.fillRect(wx - 2 + spokeOffset, wheelY + 1, 3, 2);
+      }
+    });
+
+    ctx.restore();
+  }
+
+  const dino = {
+    x: 50,
+    y: 164,
+    width: 44,
+    height: 46,
+    velocityY: 0,
+    gravity: 0.65,
+    jumpPower: -11.5,
+    isGrounded: true,
+    jumpCount: 0,
+    isDucking: false,
+    legFrame: 0,
+    
+    draw() {
+      if (isDigging && gameState === 'PLAYING') {
+        ctx.save();
+        const remainMs = digEndTime - Date.now();
+        if (remainMs < 1200 && Math.floor(frameCount / 4) % 2 === 0) {
+          ctx.globalAlpha = 0.55;
+        }
+
+        const vibX = (Math.random() - 0.5) * 3;
+        const moundX = this.x + vibX;
+        const moundY = groundOffset;
+
+        ctx.fillStyle = '#6d4c41';
+        ctx.fillRect(moundX + 4, moundY - 5, 42, 5);
+        ctx.fillRect(moundX + 10, moundY - 9, 30, 4);
+        ctx.fillStyle = '#8d6e63';
+        ctx.fillRect(moundX + 16, moundY - 12, 18, 3);
+
+        const bobY = Math.sin(frameCount * 0.4) * 2;
+        ctx.fillStyle = '#ffd54f';
+        ctx.fillRect(moundX + 20, moundY - 15 + bobY, 12, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(moundX + 30, moundY - 14 + bobY, 3, 2);
+
+        drawMinerPickaxe(moundX + 44, moundY - 8, true);
+
+        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = '#ffb300';
+        ctx.fillRect(moundX + 14, moundY + 4, 24, 18);
+        ctx.fillRect(moundX + 22, moundY + 2, 18, 10);
+
+        ctx.restore();
+        return;
+      }
+
+      // 「沙」斯拉飛天車造型專屬渲染
+      if (stats.selectedSkin === 'TESLA_CAR') {
+        const isDead = gameState === 'GAMEOVER';
+        const isDuckPose = this.isDucking && this.isGrounded && !isDead && !isFlyingCheat && !isTeslaFlying && !isTeslaDescending;
+        drawTeslaFlyingCar(this.x, this.y, isDuckPose, isDead);
+        return;
+      }
+
+      ctx.save();
+
+      if (isNagging && gameState === 'PLAYING') {
+        const pulse = (frameCount % 24) / 24;
+        ctx.save();
+        ctx.strokeStyle = `rgba(186, 104, 200, ${0.75 * (1 - pulse)})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(this.x + 34, this.y + 10, 12 + pulse * 36, -0.8, 0.8);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (isMissileBarrage && gameState === 'PLAYING') {
+        const pulse = (frameCount % 20) / 20;
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 82, 82, ${0.8 * (1 - pulse)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(this.x + 22, this.y + 20, 18 + pulse * 30, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (isFlyingCheat) {
+        const remainMs = flyEndTime - Date.now();
+        if (remainMs < 1500 && Math.floor(frameCount / 4) % 2 === 0) {
+          ctx.globalAlpha = 0.45;
+        }
+        const tilt = 0.14;
+        const vibY = (Math.random() - 0.5) * 2.2;
+        ctx.translate(this.x + 22, this.y + 23 + vibY);
+        ctx.rotate(tilt);
+        ctx.translate(-(this.x + 22), -(this.y + 23));
+      }
+
+      const skin = stats.selectedSkin;
+      let color = isNight ? '#e8eaed' : '#535353';
+
+      if (skin === 'CYBER') {
+        color = isNight ? '#00e5ff' : '#0277bd';
+      } else if (skin === 'GOLDEN') {
+        color = isNight ? '#ffd54f' : '#d49b00';
+      } else if (skin === 'RAIN_FROG') {
+        color = isNight ? '#69f0ae' : '#2e7d32';
+      } else if (skin === 'DUCK_PRO') {
+        color = isNight ? '#b0bec5' : '#263238';
+      } else if (skin === 'WIZARD') {
+        color = isNight ? '#b388ff' : '#4a148c';
+      } else if (skin === 'COMBO_KING') {
+        color = isNight ? '#ff6e40' : '#d84315';
+      } else if (skin === 'ASTRONAUT') {
+        color = isNight ? '#ffffff' : '#607d8b';
+      } else if (skin === 'MINER') {
+        color = isNight ? '#d7ccc8' : '#6d4c41';
+      } else if (skin === 'TEACHER') {
+        color = isNight ? '#ce93d8' : '#4a148c';
+      } else if (skin === 'MISSILE') {
+        color = isNight ? '#a5d6a7' : '#3b5323';
+      }
+
+      const bgColor = weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7');
+      const isDead = gameState === 'GAMEOVER';
+      ctx.fillStyle = color;
+
+      if (isFlyingCheat && gameState === 'PLAYING') {
+        const flicker = Math.random() * 18;
+        ctx.fillStyle = '#ff3d00';
+        ctx.fillRect(this.x - 36 - flicker, this.y + 15, 36 + flicker, 14);
+        ctx.fillStyle = '#ffd54f';
+        ctx.fillRect(this.x - 24 - flicker * 0.6, this.y + 18, 24 + flicker * 0.6, 8);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(this.x - 12, this.y + 20, 12, 4);
+
+        ctx.fillStyle = '#00e5ff';
+        ctx.fillRect(this.x + 10, this.y + 44, 16, 4 + Math.random() * 4);
+
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.65)';
+        ctx.fillRect(this.x + 48, this.y + 2, 3, 38);
+        ctx.fillRect(this.x + 52, this.y + 8, 2, 26);
+
+        ctx.fillStyle = color;
+      } else if (skin === 'COMBO_KING' && gameState === 'PLAYING') {
+        ctx.fillStyle = frameCount % 4 < 2 ? '#ff9100' : '#ff1744';
+        ctx.fillRect(this.x - 10, this.y + 20, 10, 6);
+        ctx.fillRect(this.x - 16, this.y + 22, 6, 3);
+        ctx.fillStyle = color;
+      }
+
+      if (skin === 'ASTRONAUT' && (!this.isDucking || !this.isGrounded || isDead)) {
+        ctx.fillStyle = isNight ? 'rgba(128, 216, 255, 0.35)' : 'rgba(3, 169, 244, 0.25)';
+        ctx.fillRect(this.x + 20, this.y - 3, 26, 23);
+        ctx.fillStyle = color;
+      }
+
+      if (this.isDucking && this.isGrounded && !isDead && !isFlyingCheat) {
+        const dy = 184;
+        ctx.fillRect(this.x, dy + 10, 52, 16);
+        ctx.fillRect(this.x + 36, dy + 4, 20, 12);
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(this.x + 50, dy + 6, 2, 2);
+
+        if (skin === 'COOL') {
+          ctx.fillStyle = '#111';
+          ctx.fillRect(this.x + 48, dy + 5, 8, 4);
+        } else if (skin === 'DUCK_PRO') {
+          ctx.fillStyle = '#ff1744';
+          ctx.fillRect(this.x + 36, dy + 5, 20, 3);
+          ctx.fillRect(this.x + 30, dy + 6, 6, 2);
+        } else if (skin === 'MINER') {
+          ctx.fillStyle = '#ffd54f';
+          ctx.fillRect(this.x + 35, dy + 1, 22, 3);
+          ctx.fillRect(this.x + 38, dy - 3, 16, 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(this.x + 52, dy - 2, 3, 3);
+        } else if (skin === 'TEACHER') {
+          ctx.fillStyle = '#212121';
+          ctx.fillRect(this.x + 34, dy + 1, 24, 2);
+          ctx.fillRect(this.x + 39, dy - 2, 14, 3);
+          ctx.fillStyle = '#ffd54f';
+          ctx.fillRect(this.x + 35, dy + 3, 2, 4);
+          ctx.fillStyle = '#111';
+          ctx.fillRect(this.x + 48, dy + 5, 6, 4);
+        } else if (skin === 'MISSILE') {
+          ctx.fillStyle = '#ff1744';
+          ctx.fillRect(this.x + 49, dy + 5, 5, 3);
+        }
+
+        ctx.fillStyle = color;
+        if (this.legFrame < 5) {
+          ctx.fillRect(this.x + 10, dy + 26, 4, 4);
+        } else {
+          ctx.fillRect(this.x + 32, dy + 26, 4, 4);
+        }
+
+        if (skin === 'MINER') {
+          drawMinerPickaxe(this.x + 34, dy + 16, false);
+        } else if (skin === 'TEACHER') {
+          drawTeacherPointer(this.x + 35, dy + 15);
+        } else if (skin === 'MISSILE') {
+          drawMissileBackpackAndTrigger(this.x, dy, true);
+        }
+      } else {
+        const dx = this.x;
+        const dy = this.y;
+
+        ctx.fillRect(dx + 22, dy, 22, 18);
+        if (isDead) {
+          ctx.fillRect(dx + 26, dy + 14, 16, 3);
+        } else if (skin === 'TEACHER' && isNagging) {
+          if (Math.floor(frameCount / 4) % 2 === 0) {
+            ctx.fillRect(dx + 26, dy + 14, 18, 4);
+          } else {
+            ctx.fillRect(dx + 26, dy + 11, 18, 3);
+          }
+        } else {
+          ctx.fillRect(dx + 26, dy + 12, 18, 4);
+        }
+
+        if (isDead) {
+          ctx.fillStyle = bgColor;
+          ctx.fillRect(dx + 25, dy + 3, 6, 6);
+          ctx.fillStyle = color;
+          ctx.fillRect(dx + 27, dy + 5, 2, 2);
+        } else if (skin === 'COOL') {
+          ctx.fillStyle = '#111';
+          ctx.fillRect(dx + 24, dy + 3, 20, 5);
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(dx + 27, dy + 4, 2, 2);
+        } else if (skin === 'CYBER') {
+          ctx.fillStyle = '#ff1744';
+          ctx.fillRect(dx + 26, dy + 4, 5, 3);
+        } else if (skin === 'DUCK_PRO') {
+          ctx.fillStyle = '#ff1744';
+          ctx.fillRect(dx + 22, dy + 3, 22, 3);
+          ctx.fillRect(dx + 16, dy + 4, 6, 2);
+          ctx.fillRect(dx + 14, dy + 6, 4, 2);
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(dx + 27, dy + 4, 3, 2);
+        } else if (skin === 'TEACHER') {
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(dx + 24, dy + 3, 8, 6);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(dx + 26, dy + 4, 4, 4);
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(dx + 27, dy + 5, 2, 2);
+          ctx.fillRect(dx + 32, dy + 5, 12, 2);
+        } else if (skin === 'MISSILE') {
+          ctx.fillStyle = '#ff1744';
+          ctx.fillRect(dx + 25, dy + 3, 7, 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(dx + 27, dy + 4, 2, 2);
+        } else {
+          ctx.fillStyle = bgColor;
+          ctx.fillRect(dx + 26, dy + 4, 3, 3);
+        }
+
+        if (skin === 'GENTLEMAN') {
+          ctx.fillStyle = isNight ? '#ffd54f' : '#212121';
+          ctx.fillRect(dx + 22, dy - 3, 20, 3);
+          ctx.fillRect(dx + 26, dy - 12, 12, 9);
+        } else if (skin === 'WIZARD') {
+          ctx.fillStyle = '#7c4dff';
+          ctx.fillRect(dx + 20, dy - 3, 24, 3);
+          ctx.fillRect(dx + 24, dy - 9, 16, 6);
+          ctx.fillRect(dx + 27, dy - 15, 10, 6);
+          ctx.fillRect(dx + 30, dy - 20, 4, 5);
+          ctx.fillStyle = '#ffd740';
+          ctx.fillRect(dx + 29, dy - 8, 3, 3);
+        } else if (skin === 'RAIN_FROG') {
+          ctx.fillStyle = '#4caf50';
+          ctx.fillRect(dx + 23, dy - 5, 7, 5);
+          ctx.fillRect(dx + 34, dy - 5, 7, 5);
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(dx + 25, dy - 4, 3, 3);
+          ctx.fillRect(dx + 36, dy - 4, 3, 3);
+          ctx.fillStyle = '#111';
+          ctx.fillRect(dx + 26, dy - 3, 2, 2);
+          ctx.fillRect(dx + 37, dy - 3, 2, 2);
+        } else if (skin === 'GOLDEN') {
+          ctx.fillStyle = '#ffab00';
+          ctx.fillRect(dx + 24, dy - 4, 16, 4);
+          ctx.fillRect(dx + 24, dy - 8, 3, 4);
+          ctx.fillRect(dx + 30, dy - 9, 4, 5);
+          ctx.fillRect(dx + 37, dy - 8, 3, 4);
+        } else if (skin === 'MINER') {
+          ctx.fillStyle = '#ffd54f';
+          ctx.fillRect(dx + 20, dy - 3, 26, 3);
+          ctx.fillRect(dx + 23, dy - 8, 20, 5);
+          ctx.fillRect(dx + 26, dy - 10, 14, 2);
+          ctx.fillStyle = '#ff8f00';
+          ctx.fillRect(dx + 23, dy - 5, 20, 1);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(dx + 41, dy - 7, 3, 3);
+        } else if (skin === 'TEACHER') {
+          ctx.fillStyle = '#212121';
+          ctx.fillRect(dx + 19, dy - 5, 28, 3);
+          ctx.fillRect(dx + 24, dy - 2, 18, 3);
+          ctx.fillStyle = '#ffd54f';
+          ctx.fillRect(dx + 20, dy - 2, 2, 6);
+        } else if (skin === 'MISSILE') {
+          ctx.fillStyle = '#1b5e20';
+          ctx.fillRect(dx + 21, dy - 3, 23, 3);
+          ctx.fillRect(dx + 22, dy - 6, 18, 3);
+          ctx.fillStyle = '#ffd54f';
+          ctx.fillRect(dx + 36, dy - 4, 3, 2);
+        }
+
+        ctx.fillStyle = color;
+        ctx.fillRect(dx + 10, dy + 14, 20, 20);
+        ctx.fillRect(dx + 4, dy + 18, 6, 12);
+        ctx.fillRect(dx, dy + 22, 4, 6);
+        ctx.fillRect(dx + 28, dy + 22, 4, 4);
+
+        if (skin === 'CYBER') {
+          ctx.fillStyle = bgColor;
+          ctx.fillRect(dx + 14, dy + 18, 10, 2);
+          ctx.fillRect(dx + 14, dy + 23, 10, 2);
+        } else if (skin === 'ASTRONAUT') {
+          ctx.fillStyle = '#cfd8dc';
+          ctx.fillRect(dx + 4, dy + 14, 6, 14);
+        } else if (skin === 'GOLDEN') {
+          ctx.fillStyle = '#fff9c4';
+          ctx.fillRect(dx + 16, dy + 19, 3, 3);
+        } else if (skin === 'MINER') {
+          ctx.fillStyle = '#ff8f00';
+          ctx.fillRect(dx + 5, dy + 16, 5, 11);
+          drawMinerPickaxe(dx + 33, dy + 24, false);
+        } else if (skin === 'TEACHER') {
+          ctx.fillStyle = '#e53935';
+          ctx.fillRect(dx + 25, dy + 17, 5, 4);
+          drawTeacherPointer(dx + 33, dy + 24);
+        } else if (skin === 'MISSILE') {
+          drawMissileBackpackAndTrigger(dx, dy, false);
+        }
+
+        ctx.fillStyle = color;
+        if (!this.isGrounded || isDead || isFlyingCheat) {
+          ctx.fillRect(dx + 12, dy + 34, 4, 10);
+          ctx.fillRect(dx + 22, dy + 34, 4, 10);
+        } else {
+          if (this.legFrame < 5) {
+            ctx.fillRect(dx + 12, dy + 34, 4, 12);
+            ctx.fillRect(dx + 14, dy + 44, 4, 2);
+            ctx.fillRect(dx + 22, dy + 34, 4, 6);
+          } else {
+            ctx.fillRect(dx + 12, dy + 34, 4, 6);
+            ctx.fillRect(dx + 22, dy + 34, 4, 12);
+            ctx.fillRect(dx + 24, dy + 44, 4, 2);
+          }
+        }
+      }
+
+      ctx.restore();
+    },
+    jump() {
+      if (isFlyingCheat || isDigging || isTeslaFlying || isTeslaDescending) return;
+      // 紳士恐龍可二段跳（最多 2 次），其他造型（含沙斯拉飛天車）最多 1 次，且跳躍高度與長度與一般小恐龍完全一致
+      const maxJumps = stats.selectedSkin === 'GENTLEMAN' ? 2 : 1;
+      if (this.isGrounded) {
+        this.jumpCount = 0;
+      }
+
+      if (this.jumpCount < maxJumps) {
+        const isSecondJump = !this.isGrounded && this.jumpCount === 1;
+        this.velocityY = isSecondJump ? this.jumpPower * 0.92 : this.jumpPower;
+        this.isGrounded = false;
+        this.isDucking = false;
+        this.jumpCount++;
+
+        if (isSecondJump) {
+          playDoubleJumpSound();
+          doubleJumpRings.push({
+            x: this.x + 22,
+            y: this.y + 44,
+            rx: 8,
+            ry: 3,
+            alpha: 0.95
+          });
+        } else if (stats.selectedSkin === 'TESLA_CAR') {
+          playTeslaJumpJetSound();
+          spawnTeslaJumpJet(this.x, this.y);
+        } else {
+          playJumpSound();
+        }
+
+        if (weather === 'RAIN') {
+          stats.totalRainJumps++;
+          checkAchievements(Math.floor(score));
+          saveStats();
+        }
+
+        if (weather === 'METEOR_SHOWER' && shootingStars.length > 0) {
+          score += 50;
+          stats.totalScore += 50;
+          stats.totalWishes++;
+          playScoreSound();
+          spawnFloatingText('🌠 流星許願 +50!', this.x, this.y - 20, '#80d8ff');
+          checkAchievements(Math.floor(score));
+          saveStats();
+        }
+      }
+    },
+    update() {
+      // 「沙」斯拉飛天車專屬狀態更新（起飛 5 秒噴火 + 平穩降落回地面，全程碰撞無敵）
+      if (isTeslaFlying) {
+        const remainMs = teslaFlyEndTime - Date.now();
+        if (remainMs <= 0) {
+          isTeslaFlying = false;
+          isTeslaDescending = true; // 進入安全降落階段，降落過程撞到鳥和仙人掌依然不算
+          this.velocityY = 0;
+          updateSkinSkillButtonUI();
+        } else {
+          const targetFlyY = 46 + Math.sin(frameCount * 0.22) * 3;
+          this.y += (targetFlyY - this.y) * 0.2;
+          this.velocityY = 0;
+          this.isGrounded = false;
+          this.jumpCount = 0;
+
+          if (frameCount % 2 === 0) {
+            spawnTeslaFlameThrust(this.x, this.y, 3);
+          }
+          if (frameCount % 6 === 0) {
+            playJetThrusterHum();
+          }
+          updateSkinSkillButtonUI();
+          return;
+        }
+      }
+
+      if (isTeslaDescending) {
+        // 平穩降落回地面（速度適中，讓玩家看清楚降落過程，期間撞到鳥或仙人掌完全不算）
+        this.y += 4.6;
+        this.velocityY = 0;
+        this.isGrounded = false;
+        if (frameCount % 2 === 0) {
+          spawnTeslaJumpJet(this.x, this.y);
+        }
+        if (this.y >= 164) {
+          this.y = 164;
+          this.velocityY = 0;
+          this.isGrounded = true;
+          this.jumpCount = 0;
+          isTeslaDescending = false;
+          // 著地後再給予極短暫 0.35 秒緩衝，避免剛好踩在仙人掌正上方瞬間落地的極端情況
+          landingGraceEndTime = Date.now() + 350;
+          spawnFloatingText('🛬 沙斯拉安全著陸！', this.x, 130, '#80d8ff');
+        }
+        updateSkinSkillButtonUI();
+        return;
+      }
+
+      if (stats.selectedSkin === 'TESLA_CAR') {
+        // 一般跳躍在空中時持續產生車底噴氣氣流粒子
+        if (!this.isGrounded && gameState === 'PLAYING' && frameCount % 2 === 0) {
+          spawnTeslaJumpJet(this.x, this.y);
+        }
+        updateSkinSkillButtonUI();
+      }
+
+      if (isDigging) {
+        const remainMs = digEndTime - Date.now();
+        if (remainMs <= 0) {
+          finishMinerDigSafely();
+        } else {
+          this.y = 164;
+          this.velocityY = 0;
+          this.isGrounded = true;
+          this.jumpCount = 0;
+          this.isDucking = false;
+
+          if (frameCount % 3 === 0) {
+            spawnDirtParticles(this.x, groundOffset, 2);
+          }
+          if (frameCount % 8 === 0) {
+            playSound(115 + Math.random() * 25, 'square', 0.06, 0.03);
+          }
+          updateSkinSkillButtonUI();
+          return;
+        }
+      } else if (stats.selectedSkin === 'MINER') {
+        updateSkinSkillButtonUI();
+      }
+
+      if (isNagging) {
+        const remainMs = nagEndTime - Date.now();
+        if (remainMs <= 0) {
+          isNagging = false;
+          updateSkinSkillButtonUI();
+        } else {
+          if (frameCount % 22 === 0) {
+            spawnNagBubble(this.x, this.y);
+            playNagSound();
+          }
+          updateSkinSkillButtonUI();
+        }
+      } else if (stats.selectedSkin === 'TEACHER') {
+        updateSkinSkillButtonUI();
+      }
+
+      if (isMissileBarrage) {
+        const remainMs = missileEndTime - Date.now();
+        if (remainMs <= 0) {
+          isMissileBarrage = false;
+          updateSkinSkillButtonUI();
+        } else {
+          for (let i = 0; i < obstacles.length; i++) {
+            const obs = obstacles[i];
+            if (!obs.targetedByMissile && obs.x > dino.x + 25 && obs.x < canvas.width + 10) {
+              launchParabolicMissile(obs);
+            }
+          }
+          updateSkinSkillButtonUI();
+        }
+      } else if (stats.selectedSkin === 'MISSILE') {
+        updateSkinSkillButtonUI();
+      }
+
+      if (isFlyingCheat) {
+        const remainMs = flyEndTime - Date.now();
+        if (remainMs <= 0) {
+          isFlyingCheat = false;
+          landingGraceEndTime = Date.now() + 1500;
+          this.velocityY = 0;
+          updateCheatButtonUI();
+        } else {
+          if (remainMs < 1200) {
+            boostMultiplier = 1.0 + 1.8 * (remainMs / 1200);
+          } else {
+            boostMultiplier = 2.8;
+          }
+
+          const targetFlyY = 44 + Math.sin(frameCount * 0.25) * 3;
+          this.y += (targetFlyY - this.y) * 0.25;
+          this.velocityY = 0;
+          this.isGrounded = false;
+          this.jumpCount = 0;
+
+          for (let i = 0; i < 3; i++) {
+            jetParticles.push({
+              x: this.x - 4,
+              y: this.y + 18 + Math.random() * 10,
+              vx: -7 - Math.random() * 8,
+              vy: (Math.random() - 0.5) * 2.5,
+              size: 2 + Math.random() * 4,
+              life: 1.0,
+              decay: 0.05 + Math.random() * 0.04,
+              color: ['#ffffff', '#ffd54f', '#ff6d00', '#00e5ff'][Math.floor(Math.random() * 4)]
+            });
+          }
+
+          if (frameCount % 2 === 0) {
+            afterimages.push({ x: this.x, y: this.y, alpha: 0.45 });
+          }
+
+          if (Math.random() < 0.75) {
+            speedLines.push({
+              x: canvas.width + 20,
+              y: 12 + Math.random() * 190,
+              len: 45 + Math.random() * 75,
+              speed: 26 + Math.random() * 14,
+              alpha: 0.35 + Math.random() * 0.45
+            });
+          }
+
+          if (frameCount % 5 === 0) {
+            playJetThrusterHum();
+          }
+
+          updateCheatButtonUI();
+          return;
+        }
+      } else {
+        boostMultiplier += (1.0 - boostMultiplier) * 0.15;
+      }
+
+      if (!this.isGrounded) {
+        this.velocityY += this.gravity;
+        this.y += this.velocityY;
+        if (this.y >= 164) {
+          this.y = 164;
+          this.velocityY = 0;
+          this.isGrounded = true;
+          this.jumpCount = 0;
+        }
+      }
+      this.legFrame = (this.legFrame + 1) % 10;
+    }
+  };
+
+  let obstacles = [];
+  function spawnObstacle() {
+    const isBird = Math.random() < 0.35 && score > 200;
+    if (!isBird) {
+      const count = Math.floor(Math.random() * 3) + 1;
+      obstacles.push({
+        x: canvas.width,
+        y: 166,
+        width: count * 16 + 6,
+        height: 44,
+        type: 'CACTUS',
+        count: count,
+        nearMissChecked: false,
+        duckChecked: false,
+        targetedByMissile: false
+      });
+    } else {
+      const birdY = Math.random() < 0.5 ? 125 : 160;
+      obstacles.push({
+        x: canvas.width,
+        y: birdY,
+        width: 38,
+        height: 26,
+        type: 'BIRD',
+        wingFrame: 0,
+        nearMissChecked: false,
+        duckChecked: false,
+        targetedByMissile: false
+      });
+    }
+  }
+
+  function drawCactus(obs) {
+    ctx.fillStyle = isNight ? '#e8eaed' : '#535353';
+    for (let c = 0; c < obs.count; c++) {
+      const cx = obs.x + c * 16;
+      const cy = obs.y;
+      ctx.fillRect(cx + 4, cy, 8, 44);
+      ctx.fillRect(cx, cy + 12, 4, 14);
+      ctx.fillRect(cx, cy + 22, 8, 4);
+      ctx.fillRect(cx + 12, cy + 18, 4, 14);
+      ctx.fillRect(cx + 8, cy + 28, 8, 4);
+    }
+  }
+
+  function drawBird(obs) {
+    ctx.fillStyle = isNight ? '#e8eaed' : '#535353';
+    const bx = obs.x;
+    const by = obs.y;
+    ctx.fillRect(bx + 10, by + 10, 20, 10);
+    ctx.fillRect(bx, by + 6, 10, 6);
+    ctx.fillRect(bx + 30, by + 12, 8, 4);
+
+    obs.wingFrame = (obs.wingFrame + 1) % 12;
+    if (obs.wingFrame < 6) {
+      ctx.fillRect(bx + 14, by, 6, 10);
+      ctx.fillRect(bx + 16, by - 4, 4, 4);
+    } else {
+      ctx.fillRect(bx + 14, by + 18, 6, 10);
+      ctx.fillRect(bx + 16, by + 26, 4, 4);
+    }
+  }
+
+  function drawMissileObject(m) {
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.rotate(m.angle);
+
+    ctx.fillStyle = frameCount % 2 === 0 ? '#ff6d00' : '#ffd54f';
+    ctx.fillRect(-15 - Math.random() * 5, -2, 7 + Math.random() * 5, 4);
+
+    ctx.fillStyle = '#eceff1';
+    ctx.fillRect(-8, -3, 14, 6);
+    ctx.fillStyle = '#37474f';
+    ctx.fillRect(-9, -5, 4, 10);
+    ctx.fillStyle = '#ff1744';
+    ctx.fillRect(6, -3, 5, 6);
+    ctx.fillRect(11, -2, 3, 4);
+
+    ctx.restore();
+  }
+
+  function drawRestartIcon(x, y, themeColor, bgColor) {
+    ctx.fillStyle = themeColor;
+    ctx.fillRect(x, y + 2, 34, 26);
+    ctx.fillRect(x + 2, y, 30, 30);
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(x + 3, y + 3, 28, 24);
+    ctx.fillStyle = themeColor;
+    ctx.fillRect(x + 12, y + 8, 10, 3);
+    ctx.fillRect(x + 10, y + 11, 3, 8);
+    ctx.fillRect(x + 12, y + 19, 10, 3);
+    ctx.fillRect(x + 21, y + 15, 3, 4);
+    ctx.fillRect(x + 20, y + 6, 3, 7);
+    ctx.fillRect(x + 23, y + 8, 2, 3);
+  }
+
+  onValue(leaderboardRef, (snapshot) => {
+    const data = snapshot.val();
+    globalScores = [];
+    if (data) {
+      Object.keys(data).forEach(key => {
+        globalScores.push(data[key]);
+      });
+      globalScores.sort((a, b) => b.score - a.score);
+    }
+    updateLeaderboardUI();
+    if (globalScores.length > 0) {
+      highScore = globalScores[0].score;
+    }
+  });
+
+  function updateLeaderboardUI() {
+    leaderboardList.innerHTML = '';
+    const top10 = globalScores.slice(0, 10);
+    if (top10.length === 0) {
+      leaderboardList.innerHTML = '<li>尚未有紀錄</li>';
+      return;
+    }
+    top10.forEach((item, index) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${index + 1}. ${item.name}</span><span>${String(item.score).padStart(5, '0')}</span>`;
+      leaderboardList.appendChild(li);
+    });
+  }
+
+  function handlePrimaryAction() {
+    if (isModalOpen()) return;
+
+    if (gameState === 'PLAYING') {
+      dino.jump();
+    } else if (gameState === 'START' || gameState === 'GAMEOVER') {
+      resetGame();
+    }
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' && checkinModal.style.display === 'block') {
+      checkinModal.style.display = 'none';
+      return;
+    }
+    if (isModalOpen()) return;
+
+    if (e.code === 'KeyE' && gameState === 'PLAYING' && isSkillSkin(stats.selectedSkin)) {
+      e.preventDefault();
+      activateSelectedSkinSkill();
+    }
+    if (e.code === 'KeyF' && gameState === 'PLAYING' && isFlyCheatUnlocked) {
+      e.preventDefault();
+      activateCheatFly();
+    }
+    if (e.code === 'Space' || e.code === 'ArrowUp') {
+      e.preventDefault();
+      handlePrimaryAction();
+    }
+    if (e.code === 'ArrowDown' && gameState === 'PLAYING' && !isFlyingCheat && !isDigging && !isTeslaFlying && !isTeslaDescending) {
+      dino.isDucking = true;
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowDown') {
+      dino.isDucking = false;
+    }
+  });
+
+  canvas.addEventListener('touchstart', (e) => {
+    if (isModalOpen()) return;
+    e.preventDefault();
+    handlePrimaryAction();
+  }, { passive: false });
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (isModalOpen()) return;
+    if (e.button === 0) {
+      handlePrimaryAction();
+    }
+  });
+
+  function resetGame() {
+    score = 0;
+    runCoins = 0;
+    lastCoinRewardTime = Date.now();
+    currentSpeed = initialSpeed;
+    obstacles = [];
+    volcanoMeteors = [];
+    shootingStars = [];
+    floatingTexts = [];
+    doubleJumpRings = [];
+    dirtParticles = [];
+    nagBubbles = [];
+    activeMissiles = [];
+    blastedObstacles = [];
+    explosionParticles = [];
+    teslaJetParticles = [];
+    jetParticles = [];
+    sonicRings = [];
+    speedLines = [];
+    afterimages = [];
+    nearMissCombo = 0;
+    nextLandmarkScore = 100;
+    pendingLandmark = false;
+
+    isDigging = false;
+    digEndTime = 0;
+    digCooldownEndTime = 0;
+
+    isNagging = false;
+    nagEndTime = 0;
+    nagCooldownEndTime = 0;
+
+    isMissileBarrage = false;
+    missileEndTime = 0;
+    missileCooldownEndTime = 0;
+
+    isTeslaFlying = false;
+    isTeslaDescending = false;
+    teslaFlyEndTime = 0;
+    teslaCooldownEndTime = 0;
+
+    isFlyingCheat = false;
+    flyEndTime = 0;
+    landingGraceEndTime = 0;
+    usedCheatThisRun = false;
+    boostMultiplier = 1.0;
+    screenShake = 0;
+    sonicFlashAlpha = 0;
+
+    initCityBuildings();
+    dino.y = 164;
+    dino.velocityY = 0;
+    dino.isGrounded = true;
+    dino.jumpCount = 0;
+    dino.isDucking = false;
+    gameState = 'PLAYING';
+    weather = 'CLEAR';
+    isNight = false;
+    document.body.classList.remove('night', 'meteor-mode');
+    updateCheatButtonUI();
+    updateSkinSkillButtonUI();
+  }
+
+  function getDinoHitbox(dinoObj) {
+    return dinoObj.isDucking && dinoObj.isGrounded
+      ? { x: dinoObj.x + 8, y: 196, width: 38, height: 12 }
+      : { x: dinoObj.x + 12, y: dinoObj.y + 8, width: 22, height: 32 };
+  }
+
+  function checkCollision(dinoObj, obs) {
+    // 沙斯拉飛天車起飛 5 秒或降落過程中撞到鳥和仙人掌完全不算
+    if (isFlyingCheat || isDigging || isTeslaFlying || isTeslaDescending || Date.now() < landingGraceEndTime) return false;
+
+    const dinoHitbox = getDinoHitbox(dinoObj);
+    const obsHitbox = obs.type === 'CACTUS'
+      ? { x: obs.x + 5, y: obs.y + 6, width: Math.max(6, obs.width - 10), height: obs.height - 8 }
+      : { x: obs.x + 6, y: obs.y + 8, width: obs.width - 12, height: obs.height - 12 };
+
+    return (
+      dinoHitbox.x < obsHitbox.x + obsHitbox.width &&
+      dinoHitbox.x + dinoHitbox.width > obsHitbox.x &&
+      dinoHitbox.y < obsHitbox.y + obsHitbox.height &&
+      dinoHitbox.y + dinoHitbox.height > obsHitbox.y
+    );
+  }
+
+  function checkNearMiss(dinoObj, obs) {
+    if (isFlyingCheat || isDigging || isTeslaFlying || isTeslaDescending) return;
+
+    const dinoHitbox = getDinoHitbox(dinoObj);
+
+    if (!obs.duckChecked && obs.type === 'BIRD' && obs.x + obs.width < dinoHitbox.x) {
+      obs.duckChecked = true;
+      if (dinoObj.isDucking && dinoObj.isGrounded) {
+        stats.totalBirdDucks++;
+        checkAchievements(Math.floor(score));
+        saveStats();
+      }
+    }
+
+    if (obs.nearMissChecked) return;
+    if (obs.x + obs.width < dinoHitbox.x) {
+      obs.nearMissChecked = true;
+      const verticalGap = Math.abs((dinoHitbox.y + dinoHitbox.height) - obs.y);
+      if (verticalGap < 26) {
+        nearMissCombo++;
+        stats.totalNearMiss++;
+        if (nearMissCombo > stats.maxCombo) {
+          stats.maxCombo = nearMissCombo;
+        }
+        const bonus = 20 * Math.min(nearMissCombo, 5);
+        score += bonus;
+        stats.totalScore += bonus;
+        playNearMissSound();
+        const label = nearMissCombo > 1 ? `CLOSE x${nearMissCombo}! +${bonus}` : `CLOSE! +${bonus}`;
+        spawnFloatingText(label, dinoObj.x + 10, dinoObj.y - 12, '#ff9800');
+        checkAchievements(Math.floor(score));
+        saveStats();
+      } else {
+        nearMissCombo = 0;
+      }
+    }
+  }
+
+  function handleGameOver() {
+    gameState = 'GAMEOVER';
+    isFlyingCheat = false;
+    isDigging = false;
+    isNagging = false;
+    isMissileBarrage = false;
+    isTeslaFlying = false;
+    isTeslaDescending = false;
+    boostMultiplier = 1.0;
+    updateCheatButtonUI();
+    updateSkinSkillButtonUI();
+    playHitSound();
+
+    stats.gamesPlayed++;
+    const currentScoreInt = Math.floor(score);
+    checkAchievements(currentScoreInt);
+    saveStats();
+
+    if (!hasUsedAdReviveThisRun) {
+      openAdRevivePrompt();
+      return;
+    }
+
+    finishGameOverAfterAdDeclined();
+  }
+
+  function submitLeaderboardName() {
+    if (usedCheatThisRun) return;
+    const name = nameInput.value.trim() || '無名氏';
+    setPlayerName(name);
+    const currentScoreInt = Math.floor(score);
+    
+    const newScoreRef = ref(db, 'leaderboard/' + Date.now());
+    set(newScoreRef, {
+      name: getActivePlayerName(),
+      score: currentScoreInt,
+      uid: currentUser ? currentUser.uid : null
+    });
+
+    nameModal.style.display = 'none';
+    nameInput.blur();
+  }
+
+  submitBtn.addEventListener('click', submitLeaderboardName);
+  nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitLeaderboardName();
+    }
+  });
+
+  function update() {
+    frameCount++;
+
+    if (screenShake > 0) {
+      screenShake = Math.max(0, screenShake - 0.8);
+    }
+    if (sonicFlashAlpha > 0) {
+      sonicFlashAlpha = Math.max(0, sonicFlashAlpha - 0.045);
+    }
+
+    if (gameState === 'PLAYING') {
+      processSecondCoinReward();
+
+      const currentScoreInt = Math.floor(score);
+      const baseSpeed = Math.min(initialSpeed + currentScoreInt * 0.008, maxSpeed);
+      const nagSlowFactor = isNagging ? 0.5 : 1.0;
+      currentSpeed = baseSpeed * boostMultiplier * nagSlowFactor;
+
+      const scoreGain = 0.15 * boostMultiplier * nagSlowFactor;
+      score += scoreGain;
+      stats.totalScore += scoreGain;
+      const updatedScoreInt = Math.floor(score);
+
+      if (updatedScoreInt >= nextLandmarkScore) {
+        pendingLandmark = true;
+        nextLandmarkScore += 100;
+      }
+
+      if (updatedScoreInt > 0 && updatedScoreInt % 100 === 0 && Math.floor(score - scoreGain) % 100 !== 0) {
+        playScoreSound();
+        checkAchievements(updatedScoreInt);
+      }
+
+      updateWeatherState(updatedScoreInt);
+      dino.update();
+
+      cityBuildings.forEach(b => {
+        b.x -= currentSpeed * 0.15;
+      });
+      if (cityBuildings.length > 0 && cityBuildings[0].x + cityBuildings[0].width < -20) {
+        const lastB = cityBuildings[cityBuildings.length - 1];
+        cityBuildings.shift();
+        const nextItem = createCityElement(lastB.x + lastB.width + 10 + Math.floor(Math.random() * 16));
+        cityBuildings.push(nextItem);
+      }
+
+      clouds.forEach(cloud => {
+        cloud.x -= currentSpeed * 0.25;
+        if (cloud.x + 50 < 0) {
+          cloud.x = canvas.width + Math.random() * 120;
+          cloud.y = 40 + Math.random() * 60;
+        }
+      });
+
+      if (weather === 'RAIN') {
+        rainDrops.forEach(r => {
+          r.x -= (3 + (isFlyingCheat ? 10 : 0)) * nagSlowFactor;
+          r.y += r.speed * nagSlowFactor;
+          if (r.y > groundOffset) {
+            r.y = -10;
+            r.x = Math.random() * (canvas.width + 100);
+          }
+        });
+        if (Math.random() < 0.005) {
+          lightningAlpha = 0.65;
+        }
+      }
+      if (lightningAlpha > 0) {
+        lightningAlpha = Math.max(0, lightningAlpha - 0.05);
+      }
+
+      if (weather === 'METEOR_SHOWER' && Math.random() < 0.015) {
+        shootingStars.push({
+          x: 300 + Math.random() * 500,
+          y: 10 + Math.random() * 40,
+          vx: -9 - Math.random() * 4,
+          vy: 4 + Math.random() * 2,
+          life: 45
+        });
+      }
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const s = shootingStars[i];
+        s.x += s.vx * nagSlowFactor;
+        s.y += s.vy * nagSlowFactor;
+        s.life--;
+        if (s.life <= 0) shootingStars.splice(i, 1);
+      }
+
+      if (weather === 'VOLCANO' && frameCount % 95 === 0 && Math.random() < 0.7) {
+        const targetX = 160 + Math.random() * 450;
+        volcanoMeteors.push({
+          x: targetX + 180,
+          y: -20,
+          targetX: targetX,
+          vx: -3.2,
+          vy: 3.8,
+          radius: 8
+        });
+      }
+      for (let i = volcanoMeteors.length - 1; i >= 0; i--) {
+        const m = volcanoMeteors[i];
+        m.x += (m.vx - (isFlyingCheat ? currentSpeed * 0.4 : 0)) * nagSlowFactor;
+        m.y += m.vy * nagSlowFactor;
+
+        if (!isFlyingCheat && !isDigging && !isTeslaFlying && !isTeslaDescending && Date.now() >= landingGraceEndTime) {
+          const dBox = getDinoHitbox(dino);
+          if (
+            m.x - 5 < dBox.x + dBox.width &&
+            m.x + 5 > dBox.x &&
+            m.y - 5 < dBox.y + dBox.height &&
+            m.y + 5 > dBox.y
+          ) {
+            handleGameOver();
+          }
+        }
+
+        if (m.y >= groundOffset) {
+          volcanoMeteors.splice(i, 1);
+        }
+      }
+
+      terrainBumps.forEach(bump => {
+        bump.x -= currentSpeed;
+        if (bump.x + bump.width < 0) {
+          bump.x = canvas.width + Math.random() * 100;
+          bump.type = Math.random() > 0.4 ? 'HILL' : 'PIT';
+          bump.width = 24 + Math.floor(Math.random() * 16);
+        }
+      });
+
+      groundDots.forEach(dot => {
+        dot.x -= currentSpeed;
+        if (dot.x < 0) dot.x = canvas.width;
+      });
+
+      const spawnInterval = Math.max(22, Math.floor(110 - currentSpeed * 3));
+      if (frameCount % spawnInterval === 0) {
+        if (Math.random() < 0.65) spawnObstacle();
+      }
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        obstacles[i].x -= currentSpeed;
+
+        if (checkCollision(dino, obstacles[i])) {
+          handleGameOver();
+        } else {
+          checkNearMiss(dino, obstacles[i]);
+        }
+
+        if (obstacles[i].x + obstacles[i].width < 0) {
+          obstacles.splice(i, 1);
+        }
+      }
+    }
+
+    for (let i = teslaJetParticles.length - 1; i >= 0; i--) {
+      const tp = teslaJetParticles[i];
+      tp.x += tp.vx;
+      tp.y += tp.vy;
+      tp.life -= tp.decay;
+      if (tp.life <= 0) teslaJetParticles.splice(i, 1);
+    }
+
+    for (let i = doubleJumpRings.length - 1; i >= 0; i--) {
+      const r = doubleJumpRings[i];
+      r.rx += 2.2;
+      r.ry += 0.7;
+      r.y += 1.2;
+      r.alpha -= 0.05;
+      if (r.alpha <= 0) doubleJumpRings.splice(i, 1);
+    }
+
+    for (let i = activeMissiles.length - 1; i >= 0; i--) {
+      const m = activeMissiles[i];
+      const targetIdx = obstacles.indexOf(m.target);
+
+      if (frameCount % 2 === 0) {
+        explosionParticles.push({
+          x: m.x - Math.cos(m.angle) * 10,
+          y: m.y - Math.sin(m.angle) * 10,
+          vx: -1 + (Math.random() - 0.5),
+          vy: (Math.random() - 0.5),
+          size: 3,
+          life: 0.6,
+          decay: 0.05,
+          color: '#cfd8dc'
+        });
+      }
+
+      m.vy += m.gravity;
+      m.x += m.vx;
+      m.y += m.vy;
+      m.angle = Math.atan2(m.vy, m.vx);
+
+      if (targetIdx !== -1) {
+        const obs = obstacles[targetIdx];
+        const tx = obs.x + obs.width / 2;
+        const ty = obs.y + obs.height / 2;
+
+        const dist = Math.hypot(tx - m.x, ty - m.y);
+        const hitBoxTouch =
+          m.x > obs.x - 10 &&
+          m.x < obs.x + obs.width + 10 &&
+          m.y > obs.y - 10 &&
+          m.y < obs.y + obs.height + 10;
+
+        if (dist < 26 || hitBoxTouch) {
+          obstacles.splice(targetIdx, 1);
+          blastObstacleSkyHigh(obs);
+          activeMissiles.splice(i, 1);
+          continue;
+        }
+      }
+
+      if (m.y >= groundOffset || m.x > canvas.width + 60) {
+        spawnExplosion(m.x, Math.min(m.y, groundOffset));
+        activeMissiles.splice(i, 1);
+      }
+    }
+
+    for (let i = blastedObstacles.length - 1; i >= 0; i--) {
+      const bo = blastedObstacles[i];
+      bo.x += bo.vx;
+      bo.y += bo.vy;
+      bo.vy += bo.gravity;
+      bo.rotation += bo.rotSpeed;
+
+      if (frameCount % 2 === 0) {
+        explosionParticles.push({
+          x: bo.x + bo.width / 2,
+          y: bo.y + bo.height / 2,
+          vx: (Math.random() - 0.5) * 2,
+          vy: (Math.random() - 0.5) * 2,
+          size: 3.5,
+          life: 0.7,
+          decay: 0.04,
+          color: Math.random() > 0.4 ? '#ff9100' : '#757575'
+        });
+      }
+
+      if (bo.y > canvas.height + 80 || bo.x > canvas.width + 120) {
+        blastedObstacles.splice(i, 1);
+      }
+    }
+
+    for (let i = explosionParticles.length - 1; i >= 0; i--) {
+      const ep = explosionParticles[i];
+      ep.x += ep.vx;
+      ep.y += ep.vy;
+      ep.life -= ep.decay;
+      if (ep.life <= 0) explosionParticles.splice(i, 1);
+    }
+
+    for (let i = nagBubbles.length - 1; i >= 0; i--) {
+      const nb = nagBubbles[i];
+      nb.x += nb.vx;
+      nb.y += nb.vy;
+      nb.life -= 0.018;
+      if (nb.life <= 0) nagBubbles.splice(i, 1);
+    }
+
+    for (let i = dirtParticles.length - 1; i >= 0; i--) {
+      const dp = dirtParticles[i];
+      dp.x += dp.vx;
+      dp.y += dp.vy;
+      dp.vy += dp.gravity;
+      dp.life -= 0.03;
+      if (dp.life <= 0) dirtParticles.splice(i, 1);
+    }
+
+    for (let i = jetParticles.length - 1; i >= 0; i--) {
+      const p = jetParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= p.decay;
+      if (p.life <= 0) jetParticles.splice(i, 1);
+    }
+
+    for (let i = sonicRings.length - 1; i >= 0; i--) {
+      const r = sonicRings[i];
+      r.radius += 7.5;
+      r.x -= 2.5;
+      r.alpha -= 0.04;
+      if (r.alpha <= 0) sonicRings.splice(i, 1);
+    }
+
+    for (let i = afterimages.length - 1; i >= 0; i--) {
+      const a = afterimages[i];
+      a.x -= 6.5;
+      a.alpha -= 0.045;
+      if (a.alpha <= 0) afterimages.splice(i, 1);
+    }
+
+    for (let i = speedLines.length - 1; i >= 0; i--) {
+      const sl = speedLines[i];
+      sl.x -= sl.speed;
+      if (sl.x + sl.len < 0) speedLines.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      floatingTexts[i].y -= 0.8;
+      floatingTexts[i].alpha -= 0.02;
+      if (floatingTexts[i].alpha <= 0) {
+        floatingTexts.splice(i, 1);
+      }
+    }
+  }
+
+  function draw() {
+    ctx.save();
+
+    if (screenShake > 0) {
+      const sx = (Math.random() - 0.5) * screenShake;
+      const sy = (Math.random() - 0.5) * screenShake;
+      ctx.translate(sx, sy);
+    } else if (isFlyingCheat && gameState === 'PLAYING') {
+      const engineShakeY = (Math.random() - 0.5) * 1.8;
+      ctx.translate(0, engineShakeY);
+    }
+
+    ctx.clearRect(-20, -20, canvas.width + 40, canvas.height + 40);
+
+    const themeColor = isNight ? '#e8eaed' : '#535353';
+    const bgColor = weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7');
+
+    if (isNagging && gameState === 'PLAYING') {
+      ctx.fillStyle = 'rgba(171, 71, 188, 0.08)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    if (sonicFlashAlpha > 0) {
+      ctx.fillStyle = `rgba(255, 213, 79, ${sonicFlashAlpha})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    if (lightningAlpha > 0) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${lightningAlpha})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    if (isNight) {
+      ctx.fillStyle = '#e8eaed';
+      stars.forEach(s => ctx.fillRect(s.x, s.y, s.size, s.size));
+      ctx.fillRect(680, 40, 20, 20);
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(676, 36, 12, 12);
+    }
+
+    shootingStars.forEach(s => {
+      ctx.fillStyle = '#80d8ff';
+      ctx.fillRect(s.x, s.y, 4, 4);
+      ctx.fillStyle = 'rgba(128, 216, 255, 0.45)';
+      ctx.fillRect(s.x + 4, s.y - 2, 10, 2);
+      ctx.fillRect(s.x + 14, s.y - 4, 12, 2);
+    });
+
+    drawCityBackground();
+    clouds.forEach(cloud => drawCloud(cloud));
+
+    speedLines.forEach(sl => {
+      ctx.fillStyle = isNight
+        ? `rgba(0, 229, 255, ${sl.alpha})`
+        : `rgba(255, 109, 0, ${sl.alpha})`;
+      ctx.fillRect(sl.x, sl.y, sl.len, 2);
+    });
+
+    if (weather === 'RAIN') {
+      ctx.fillStyle = isNight ? 'rgba(128, 216, 255, 0.5)' : 'rgba(83, 83, 83, 0.45)';
+      rainDrops.forEach(r => {
+        ctx.fillRect(r.x, r.y, 1.5, r.len);
+      });
+    }
+
+    drawTerrain(themeColor, bgColor);
+
+    volcanoMeteors.forEach(m => {
+      if (Math.floor(frameCount / 6) % 2 === 0) {
+        ctx.fillStyle = '#ff1744';
+        ctx.fillRect(m.targetX - 10, groundOffset - 2, 20, 4);
+      }
+      ctx.fillStyle = '#ff9100';
+      ctx.fillRect(m.x + 4, m.y - 8, 8, 8);
+      ctx.fillStyle = '#ff1744';
+      ctx.fillRect(m.x - 5, m.y - 5, 10, 10);
+      ctx.fillStyle = '#ffd54f';
+      ctx.fillRect(m.x - 2, m.y - 2, 4, 4);
+    });
+
+    sonicRings.forEach(r => {
+      ctx.save();
+      ctx.strokeStyle = `rgba(0, 229, 255, ${r.alpha})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    doubleJumpRings.forEach(r => {
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 213, 79, ${r.alpha})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, r.rx, r.ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    jetParticles.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+      ctx.restore();
+    });
+
+    teslaJetParticles.forEach(tp => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, tp.life);
+      ctx.fillStyle = tp.color;
+      ctx.fillRect(tp.x, tp.y, tp.size, tp.size);
+      ctx.restore();
+    });
+
+    afterimages.forEach(a => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, a.alpha);
+      ctx.fillStyle = '#00e5ff';
+      ctx.fillRect(a.x + 22, a.y, 22, 18);
+      ctx.fillRect(a.x + 10, a.y + 14, 20, 20);
+      ctx.fillRect(a.x + 4, a.y + 18, 6, 12);
+      ctx.restore();
+    });
+
+    dino.draw();
+
+    nagBubbles.forEach(nb => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, nb.life);
+      ctx.font = 'bold 12px "Courier New", monospace';
+      const tw = ctx.measureText(nb.text).width;
+      ctx.fillStyle = isNight ? '#4a148c' : '#f3e5f5';
+      ctx.fillRect(nb.x - 4, nb.y - 13, tw + 8, 17);
+      ctx.strokeStyle = '#ab47bc';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(nb.x - 4, nb.y - 13, tw + 8, 17);
+      ctx.fillStyle = isNight ? '#f3e5f5' : '#4a148c';
+      ctx.fillText(nb.text, nb.x, nb.y);
+      ctx.restore();
+    });
+
+    dirtParticles.forEach(dp => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, dp.life);
+      ctx.fillStyle = dp.color;
+      ctx.fillRect(dp.x, dp.y, dp.size, dp.size);
+      ctx.restore();
+    });
+
+    obstacles.forEach(obs => {
+      if (obs.type === 'CACTUS') drawCactus(obs);
+      else drawBird(obs);
+
+      if (obs.targetedByMissile) {
+        const cx = obs.x + obs.width / 2;
+        const cy = obs.y + obs.height / 2;
+        ctx.save();
+        ctx.strokeStyle = '#ff1744';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+        ctx.moveTo(cx - 16, cy);
+        ctx.lineTo(cx + 16, cy);
+        ctx.moveTo(cx, cy - 16);
+        ctx.lineTo(cx, cy + 16);
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+
+    blastedObstacles.forEach(bo => {
+      ctx.save();
+      ctx.translate(bo.x + bo.width / 2, bo.y + bo.height / 2);
+      ctx.rotate(bo.rotation);
+      const localProxy = { ...bo, x: -bo.width / 2, y: -bo.height / 2 };
+      if (bo.type === 'CACTUS') drawCactus(localProxy);
+      else drawBird(localProxy);
+      ctx.restore();
+    });
+
+    activeMissiles.forEach(m => drawMissileObject(m));
+
+    explosionParticles.forEach(ep => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ep.life);
+      ctx.fillStyle = ep.color;
+      ctx.fillRect(ep.x, ep.y, ep.size, ep.size);
+      ctx.restore();
+    });
+
+    floatingTexts.forEach(ft => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ft.alpha);
+      ctx.fillStyle = ft.color;
+      ctx.font = 'bold 14px "Courier New", monospace';
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    });
+
+    ctx.fillStyle = themeColor;
+    ctx.font = '700 18px "Courier New", monospace';
+    const displayScore = String(Math.floor(score)).padStart(5, '0');
+    const displayHigh = String(Math.floor(highScore)).padStart(5, '0');
+    ctx.fillText(`HI ${displayHigh}  ${displayScore}`, canvas.width - 190, 32);
+
+    ctx.fillStyle = isNight ? '#ffd54f' : '#d48806';
+    ctx.font = 'bold 13px "Courier New", monospace';
+    ctx.fillText(`🪙 本局 +${runCoins}  (總計 ${stats.totalCoins || 0})`, canvas.width - 210, 52);
+
+    ctx.fillStyle = themeColor;
+    ctx.font = 'bold 12px "Courier New", monospace';
+    const weatherLabels = {
+      CLEAR: '☀️ 晴朗城市',
+      RAIN: '⛈️ 像素雷雨',
+      METEOR_SHOWER: '☄️ 流星雨之夜',
+      VOLCANO: '🌋 火山隕石雨'
+    };
+    ctx.fillText(weatherLabels[weather], 15, 25);
+
+    let infoLineY = 43;
+    if (stats.selectedSkin === 'GENTLEMAN' && gameState === 'PLAYING' && !isFlyingCheat) {
+      ctx.fillStyle = isNight ? '#ffd54f' : '#b26a00';
+      const jumpsLeft = Math.max(0, 2 - dino.jumpCount);
+      ctx.fillText(`🎩 紳士二段跳：剩餘 ${jumpsLeft} 次`, 15, infoLineY - 1);
+      infoLineY += 16;
+    }
+    if (isTeslaFlying && gameState === 'PLAYING') {
+      const teslaRatio = Math.max(0, (teslaFlyEndTime - Date.now()) / SKILL_DURATION_MS);
+      ctx.fillStyle = 'rgba(255, 109, 0, 0.25)';
+      ctx.fillRect(15, infoLineY - 8, 150, 7);
+      ctx.fillStyle = '#ff6d00';
+      ctx.fillRect(15, infoLineY - 8, 150 * teslaRatio, 7);
+      ctx.fillText('🚗🔥 沙斯拉噴火起飛（無敵）', 172, infoLineY - 1);
+      infoLineY += 16;
+    } else if (isTeslaDescending && gameState === 'PLAYING') {
+      ctx.fillStyle = isNight ? '#80d8ff' : '#0277bd';
+      ctx.fillText('🛬 沙斯拉安全降落中（無敵保護）', 15, infoLineY - 1);
+      infoLineY += 16;
+    }
+    if (isFlyingCheat && gameState === 'PLAYING') {
+      const remainRatio = Math.max(0, (flyEndTime - Date.now()) / 10000);
+      ctx.fillStyle = 'rgba(255, 109, 0, 0.25)';
+      ctx.fillRect(15, infoLineY - 8, 150, 7);
+      ctx.fillStyle = '#ff6d00';
+      ctx.fillRect(15, infoLineY - 8, 150 * remainRatio, 7);
+      ctx.fillText(`🔥 TURBO ${boostMultiplier.toFixed(1)}x`, 172, infoLineY - 1);
+      infoLineY += 16;
+    }
+    if (isDigging && gameState === 'PLAYING') {
+      const digRatio = Math.max(0, (digEndTime - Date.now()) / SKILL_DURATION_MS);
+      ctx.fillStyle = 'rgba(255, 179, 0, 0.25)';
+      ctx.fillRect(15, infoLineY - 8, 150, 7);
+      ctx.fillStyle = '#ffb300';
+      ctx.fillRect(15, infoLineY - 8, 150 * digRatio, 7);
+      ctx.fillText('⛏️ 地底無敵鑽行中', 172, infoLineY - 1);
+      infoLineY += 16;
+    }
+    if (isNagging && gameState === 'PLAYING') {
+      const nagRatio = Math.max(0, (nagEndTime - Date.now()) / SKILL_DURATION_MS);
+      ctx.fillStyle = 'rgba(171, 71, 188, 0.25)';
+      ctx.fillRect(15, infoLineY - 8, 150, 7);
+      ctx.fillStyle = '#ab47bc';
+      ctx.fillRect(15, infoLineY - 8, 150 * nagRatio, 7);
+      ctx.fillText('📢 碎念慢動作 0.5x', 172, infoLineY - 1);
+      infoLineY += 16;
+    }
+    if (isMissileBarrage && gameState === 'PLAYING') {
+      const missileRatio = Math.max(0, (missileEndTime - Date.now()) / SKILL_DURATION_MS);
+      ctx.fillStyle = 'rgba(255, 82, 82, 0.25)';
+      ctx.fillRect(15, infoLineY - 8, 150, 7);
+      ctx.fillStyle = '#ff5252';
+      ctx.fillRect(15, infoLineY - 8, 150 * missileRatio, 7);
+      ctx.fillText('🚀 拋物線導彈齊射中', 172, infoLineY - 1);
+    }
+
+    ctx.fillStyle = themeColor;
+    ctx.font = '700 18px "Courier New", monospace';
+    if (gameState === 'START') {
+      ctx.fillText('按下 [Space] 或點擊螢幕開始遊戲', canvas.width / 2 - 175, 110);
+    } else if (gameState === 'GAMEOVER') {
+      ctx.fillText('G A M E   O V E R', canvas.width / 2 - 100, 95);
+      drawRestartIcon(canvas.width / 2 - 17, 112, themeColor, bgColor);
+    }
+
+    ctx.restore();
+  }
+
+  function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+</script>
+</body>
+</html>
