@@ -30,6 +30,14 @@
       background-color: #2b1818;
       color: #ffdad6;
     }
+    body.xmas-mode {
+      background-color: #0d2b1d;
+      color: #fff8e7;
+    }
+    body.xmas-mode.night {
+      background-color: #071911;
+      color: #e8f5e9;
+    }
     #game-container {
       position: relative;
       width: 100%;
@@ -49,7 +57,7 @@
       font-size: 13px;
       font-weight: bold;
     }
-    body.night #auth-bar, body.meteor-mode #auth-bar {
+    body.night #auth-bar, body.meteor-mode #auth-bar, body.xmas-mode #auth-bar {
       background: rgba(255, 255, 255, 0.08);
     }
     #user-profile, #bar-actions {
@@ -72,7 +80,7 @@
       border: 1.5px solid #ffb300;
       color: #b26a00;
     }
-    body.night .coin-badge, body.meteor-mode .coin-badge {
+    body.night .coin-badge, body.meteor-mode .coin-badge, body.xmas-mode .coin-badge {
       color: #ffd54f;
       border-color: #ffd54f;
     }
@@ -94,7 +102,8 @@
       color: #fff;
     }
     body.night .auth-btn:hover:not(:disabled),
-    body.meteor-mode .auth-btn:hover:not(:disabled) {
+    body.meteor-mode .auth-btn:hover:not(:disabled),
+    body.xmas-mode .auth-btn:hover:not(:disabled) {
       background: #e8eaed;
       color: #202124;
     }
@@ -102,11 +111,25 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
+    #xmas-toggle-btn {
+      border-color: #c62828;
+      color: #c62828;
+    }
+    body.night #xmas-toggle-btn, body.meteor-mode #xmas-toggle-btn {
+      border-color: #ff8a80;
+      color: #ff8a80;
+    }
+    #xmas-toggle-btn.active {
+      background: #c62828 !important;
+      color: #fff !important;
+      border-color: #ffd54f !important;
+      box-shadow: 0 0 8px rgba(255, 213, 79, 0.55);
+    }
     #open-checkin-btn {
       border-color: #2e7d32;
       color: #2e7d32;
     }
-    body.night #open-checkin-btn, body.meteor-mode #open-checkin-btn {
+    body.night #open-checkin-btn, body.meteor-mode #open-checkin-btn, body.xmas-mode #open-checkin-btn {
       border-color: #69f0ae;
       color: #69f0ae;
     }
@@ -115,7 +138,8 @@
       color: #fff !important;
     }
     body.night #open-checkin-btn:hover:not(:disabled),
-    body.meteor-mode #open-checkin-btn:hover:not(:disabled) {
+    body.meteor-mode #open-checkin-btn:hover:not(:disabled),
+    body.xmas-mode #open-checkin-btn:hover:not(:disabled) {
       background: #69f0ae !important;
       color: #202124 !important;
     }
@@ -140,7 +164,7 @@
       border-color: #f57f17;
       color: #e65100;
     }
-    body.night #skin-skill-btn, body.meteor-mode #skin-skill-btn {
+    body.night #skin-skill-btn, body.meteor-mode #skin-skill-btn, body.xmas-mode #skin-skill-btn {
       border-color: #ffd54f;
       color: #ffd54f;
     }
@@ -176,7 +200,7 @@
       border-color: #ff6d00;
       color: #e65100;
     }
-    body.night #cheat-fly-btn, body.meteor-mode #cheat-fly-btn {
+    body.night #cheat-fly-btn, body.meteor-mode #cheat-fly-btn, body.xmas-mode #cheat-fly-btn {
       border-color: #ffab40;
       color: #ffab40;
     }
@@ -207,7 +231,7 @@
       font-size: 13px;
       box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
     }
-    body.night .panel-box, body.meteor-mode .panel-box {
+    body.night .panel-box, body.meteor-mode .panel-box, body.xmas-mode .panel-box {
       background: rgba(255, 255, 255, 0.08);
     }
     .panel-box h4 {
@@ -257,7 +281,7 @@
       background: #535353;
       color: #fff;
     }
-    body.night .skin-btn.active, body.meteor-mode .skin-btn.active {
+    body.night .skin-btn.active, body.meteor-mode .skin-btn.active, body.xmas-mode .skin-btn.active {
       background: #e8eaed;
       color: #202124;
     }
@@ -309,7 +333,7 @@
       z-index: 20;
       min-width: 300px;
     }
-    body.night .modal-box, body.meteor-mode .modal-box {
+    body.night .modal-box, body.meteor-mode .modal-box, body.xmas-mode .modal-box {
       background: #2b2c2f;
       color: #fff;
       border-color: #e8eaed;
@@ -353,7 +377,8 @@
       border: 2px solid currentColor;
     }
     body.night .modal-box button:not(.cancel-btn),
-    body.meteor-mode .modal-box button:not(.cancel-btn) {
+    body.meteor-mode .modal-box button:not(.cancel-btn),
+    body.xmas-mode .modal-box button:not(.cancel-btn) {
       background: #e8eaed;
       color: #202124;
     }
@@ -421,7 +446,8 @@
       box-shadow: 0 0 8px rgba(46, 125, 50, 0.35);
     }
     body.night .checkin-card.today-target,
-    body.meteor-mode .checkin-card.today-target {
+    body.meteor-mode .checkin-card.today-target,
+    body.xmas-mode .checkin-card.today-target {
       border-color: #69f0ae;
       background: rgba(105, 240, 174, 0.15);
       box-shadow: 0 0 8px rgba(105, 240, 174, 0.35);
@@ -445,7 +471,8 @@
       color: #fff;
     }
     body.night .checkin-status-tag,
-    body.meteor-mode .checkin-status-tag {
+    body.meteor-mode .checkin-status-tag,
+    body.xmas-mode .checkin-status-tag {
       background: #e8eaed;
       color: #202124;
     }
@@ -531,6 +558,7 @@
       <span class="coin-badge">🪙 總金幣：<b id="total-coins-display">0</b></span>
     </div>
     <div id="bar-actions">
+      <button id="xmas-toggle-btn" class="auth-btn">🎄 聖誕節惡搞版：關</button>
       <button id="open-checkin-btn" class="auth-btn">📅 每日簽到<span id="checkin-red-dot" class="checkin-dot"></span></button>
       <button id="skin-skill-btn" class="auth-btn">⚡ 技能 [E]</button>
       <div id="cheat-code-box">
@@ -549,15 +577,17 @@
     <div id="controls-info" class="panel-box">
       <h4>🎮 操作與特色玩法</h4>
       <p>• [Space] / [↑] / 點擊：跳躍 / 重來 ｜ [↓] 按住：蹲下閃避 ｜ <b>[E]</b>：發動造型專屬技能</p>
+      <p>• <b>🎄 聖誕節惡搞版</b>：開啟後仙人掌變聖誕樹（小→小樹、大→大樹）、飛鳥變雪橇，並可解鎖 <b>🎅 聖誕小恐龍</b>（聖誕帽＋紅衣）！</p>
       <p>• <b>🪙 生存金幣獎勵</b>：存活每滿 <b>1 秒自動獲得 +10 金幣</b>（每日簽到第 7 天可免費解鎖紳士恐龍！）</p>
       <p>• <b>🎩 紳士恐龍</b>：二段跳 ｜ <b>⛏️ 採礦</b>：鑽地無敵 5s ｜ <b>👩‍🏫 老師</b>：減速 5s ｜ <b>🚀 導彈</b>：炸飛敵人 5s ｜ <b>🚗 沙斯拉飛天車</b>：跳躍車底噴氣、大招噴火起飛 5s（起降全程無敵）</p>
       
       <h4 style="margin-top: 10px;">
         <span>🦖 恐龍造型衣櫃（達成條件、簽到或花費金幣購買）</span>
-        <span id="skin-progress-text" style="font-size: 12px;">1 / 14</span>
+        <span id="skin-progress-text" style="font-size: 12px;">1 / 15</span>
       </h4>
       <div id="skin-selector">
         <button class="skin-btn unlocked active" data-skin="DEFAULT">🦖 經典恐龍</button>
+        <button class="skin-btn" data-skin="XMAS_DINO" title="開啟「聖誕節惡搞版」即可獲得（戴著聖誕帽和穿著紅衣的小恐龍）">🔒 聖誕小恐龍</button>
         <button class="skin-btn" data-skin="DUCK_PRO" title="累計蹲下閃避翼龍 5 次解鎖">🔒 潛行忍者龍</button>
         <button class="skin-btn" data-skin="COOL" title="累計極限擦身 10 次解鎖">🔒 墨鏡酷龍</button>
         <button class="skin-btn" data-skin="WIZARD" title="在流星雨之夜許願跳躍 3 次解鎖">🔒 星辰法師龍</button>
@@ -679,6 +709,9 @@
   const toastEl = document.getElementById('achievement-toast');
   const progressTextEl = document.getElementById('skin-progress-text');
 
+  // 🎄 聖誕節惡搞版開關 DOM
+  const xmasToggleBtn = document.getElementById('xmas-toggle-btn');
+
   // 七日簽到 DOM
   const openCheckinBtn = document.getElementById('open-checkin-btn');
   const checkinRedDot = document.getElementById('checkin-red-dot');
@@ -724,6 +757,44 @@
   let hasUsedAdReviveThisRun = false;
   let isWatchingAd = false;
 
+  // 🎄 聖誕節惡搞版狀態與雪花粒子
+  let isXmasMode = localStorage.getItem('dino_xmas_mode') === 'true';
+  let snowFlakes = Array.from({ length: 50 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * 210,
+    size: 1.5 + Math.random() * 2.5,
+    speedY: 1 + Math.random() * 1.8,
+    drift: (Math.random() - 0.5) * 0.8
+  }));
+
+  function updateXmasModeUI() {
+    document.body.classList.toggle('xmas-mode', isXmasMode);
+    xmasToggleBtn.classList.toggle('active', isXmasMode);
+    xmasToggleBtn.textContent = isXmasMode ? '🎄 聖誕節惡搞版：開' : '🎄 聖誕節惡搞版：關';
+  }
+
+  xmasToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    isXmasMode = !isXmasMode;
+    localStorage.setItem('dino_xmas_mode', String(isXmasMode));
+    updateXmasModeUI();
+    xmasToggleBtn.blur();
+
+    if (isXmasMode) {
+      if (!stats.unlockedSkins.includes('XMAS_DINO')) {
+        stats.unlockedSkins.push('XMAS_DINO');
+        stats.selectedSkin = 'XMAS_DINO';
+        saveStats();
+        showToast('🎄 聖誕節惡搞版已開啟！獲得【🎅 聖誕小恐龍】（聖誕帽＋紅衣）！');
+      } else {
+        saveStats();
+        showToast('🎄 聖誕節惡搞版已開啟！仙人掌變聖誕樹、飛鳥變雪橇！');
+      }
+    } else {
+      showToast('聖誕節惡搞版已關閉，恢復經典外觀');
+    }
+  });
+
   function openAdRevivePrompt() {
     adReviveModal.style.display = 'block';
   }
@@ -765,7 +836,6 @@
     stopWatchingAd();
     hasUsedAdReviveThisRun = true;
 
-    // 清除玩家身邊危險障礙，避免復活瞬間又撞到
     obstacles = obstacles.filter(obs => obs.x > dino.x + 320 || obs.x + obs.width < dino.x - 40);
     volcanoMeteors = [];
 
@@ -774,7 +844,7 @@
     dino.isGrounded = true;
     dino.jumpCount = 0;
     dino.isDucking = false;
-    landingGraceEndTime = Date.now() + 2500; // 復活後 2.5 秒無敵保護
+    landingGraceEndTime = Date.now() + 2500;
     lastCoinRewardTime = Date.now();
     gameState = 'PLAYING';
 
@@ -927,9 +997,8 @@
   let blastedObstacles = [];
   let explosionParticles = [];
 
-  // 「沙」斯拉飛天車專屬狀態
   let isTeslaFlying = false;
-  let isTeslaDescending = false; // 起飛結束後正在降落回地面的過程（全程無敵）
+  let isTeslaDescending = false;
   let teslaFlyEndTime = 0;
   let teslaCooldownEndTime = 0;
   let teslaJetParticles = [];
@@ -1275,9 +1344,9 @@
   let flyEndTime = 0;
   let landingGraceEndTime = 0;
   let usedCheatThisRun = false;
-    hasUsedAdReviveThisRun = false;
-    closeAdRevivePrompt();
-    stopWatchingAd();
+  hasUsedAdReviveThisRun = false;
+  closeAdRevivePrompt();
+  stopWatchingAd();
   let boostMultiplier = 1.0;
 
   let screenShake = 0;
@@ -1400,7 +1469,7 @@
   });
 
   // ==========================================
-  // 1. 玩家名稱管理、金幣商店購買確認、七日簽到 & 14 款造型系統
+  // 1. 玩家名稱管理、金幣商店購買確認、七日簽到 & 15 款造型系統
   // ==========================================
   const defaultStats = {
     customName: localStorage.getItem('pixel_runner_username') || '',
@@ -1510,6 +1579,11 @@
       name: '🦖 經典恐龍',
       condText: () => '預設可用',
       check: () => true
+    },
+    XMAS_DINO: {
+      name: '🎅 聖誕小恐龍',
+      condText: () => '開啟聖誕惡搞版',
+      check: () => isXmasMode
     },
     DUCK_PRO: {
       name: '🥷 潛行忍者龍',
@@ -1999,6 +2073,7 @@
     });
   });
 
+  updateXmasModeUI();
   checkAchievements(stats.maxSingleScore);
   updateSkinButtonsUI();
   updateCheatButtonUI();
@@ -2173,9 +2248,9 @@
   }));
 
   function drawCityBackground() {
-    const cityColor = isNight ? 'rgba(232, 234, 237, 0.16)' : 'rgba(83, 83, 83, 0.17)';
-    const accentColor = isNight ? 'rgba(255, 224, 102, 0.45)' : 'rgba(83, 83, 83, 0.28)';
-    const bgColor = weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7');
+    const cityColor = (isNight || isXmasMode) ? 'rgba(232, 234, 237, 0.16)' : 'rgba(83, 83, 83, 0.17)';
+    const accentColor = (isNight || isXmasMode) ? 'rgba(255, 224, 102, 0.45)' : 'rgba(83, 83, 83, 0.28)';
+    const bgColor = isXmasMode ? '#0d2b1d' : (weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7'));
 
     cityBuildings.forEach(b => {
       const bx = Math.floor(b.x);
@@ -2187,7 +2262,7 @@
           const segY = groundOffset - 32 - i * 10;
           ctx.fillRect(bx + 8, segY, 22, 8);
           ctx.fillRect(bx + 10, segY + 8, 18, 2);
-          if (isNight) {
+          if (isNight || isXmasMode) {
             ctx.fillStyle = i % 2 === 0 ? 'rgba(105, 240, 174, 0.45)' : 'rgba(255, 238, 88, 0.45)';
             ctx.fillRect(bx + 12, segY + 2, 14, 2);
             ctx.fillStyle = cityColor;
@@ -2224,7 +2299,7 @@
         ctx.fillRect(bx + 14, groundOffset - 81, 16, 5);
         ctx.fillRect(bx + 19, groundOffset - 102, 6, 21);
         ctx.fillRect(bx + 21, groundOffset - 116, 2, 14);
-        ctx.fillStyle = isNight ? 'rgba(255, 110, 64, 0.55)' : 'rgba(216, 67, 21, 0.25)';
+        ctx.fillStyle = (isNight || isXmasMode) ? 'rgba(255, 110, 64, 0.55)' : 'rgba(216, 67, 21, 0.25)';
         ctx.fillRect(bx + 12, groundOffset - 42, 20, 2);
         ctx.fillRect(bx + 16, groundOffset - 79, 12, 2);
 
@@ -2244,7 +2319,7 @@
       } else if (b.type === 'BIG_BEN') {
         ctx.fillRect(bx + 4, groundOffset - 68, 20, 68);
         ctx.fillRect(bx + 2, groundOffset - 86, 24, 18);
-        ctx.fillStyle = isNight ? 'rgba(255, 245, 157, 0.65)' : bgColor;
+        ctx.fillStyle = (isNight || isXmasMode) ? 'rgba(255, 245, 157, 0.65)' : bgColor;
         ctx.fillRect(bx + 8, groundOffset - 82, 12, 10);
         ctx.fillStyle = cityColor;
         ctx.fillRect(bx + 13, groundOffset - 80, 2, 4);
@@ -2302,7 +2377,7 @@
     if (weather === 'RAIN') {
       ctx.fillStyle = '#757575';
     } else {
-      ctx.fillStyle = isNight ? 'rgba(232, 234, 237, 0.25)' : '#dcdcdc';
+      ctx.fillStyle = (isNight || isXmasMode) ? 'rgba(232, 234, 237, 0.25)' : '#dcdcdc';
     }
     const cx = Math.floor(cloud.x);
     const cy = Math.floor(cloud.y);
@@ -2313,7 +2388,7 @@
   }
 
   function drawTerrain(themeColor, bgColor) {
-    ctx.fillStyle = themeColor;
+    ctx.fillStyle = isXmasMode ? '#e8f5e9' : themeColor;
     ctx.fillRect(0, groundOffset, canvas.width, 2);
 
     terrainBumps.forEach(bump => {
@@ -2321,21 +2396,21 @@
       if (bump.type === 'HILL') {
         ctx.fillStyle = bgColor;
         ctx.fillRect(bx + 2, groundOffset, bump.width - 4, 2);
-        ctx.fillStyle = themeColor;
+        ctx.fillStyle = isXmasMode ? '#e8f5e9' : themeColor;
         ctx.fillRect(bx + 2, groundOffset - 2, 4, 2);
         ctx.fillRect(bx + 6, groundOffset - 4, bump.width - 12, 2);
         ctx.fillRect(bx + bump.width - 6, groundOffset - 2, 4, 2);
       } else {
         ctx.fillStyle = bgColor;
         ctx.fillRect(bx + 2, groundOffset, bump.width - 4, 2);
-        ctx.fillStyle = themeColor;
+        ctx.fillStyle = isXmasMode ? '#e8f5e9' : themeColor;
         ctx.fillRect(bx + 2, groundOffset + 2, 4, 2);
         ctx.fillRect(bx + 6, groundOffset + 4, bump.width - 12, 2);
         ctx.fillRect(bx + bump.width - 6, groundOffset + 2, 4, 2);
       }
     });
 
-    ctx.fillStyle = themeColor;
+    ctx.fillStyle = isXmasMode ? 'rgba(255, 255, 255, 0.7)' : themeColor;
     groundDots.forEach(dot => {
       ctx.fillRect(dot.x, dot.y, dot.size, 1);
     });
@@ -2450,7 +2525,7 @@
   }
 
   // ==========================================
-  // 2. 恐龍物件（14 款造型，包含「沙」斯拉飛天車）
+  // 2. 恐龍物件（15 款造型，包含「🎅 聖誕小恐龍」與「沙」斯拉飛天車）
   // ==========================================
   let nearMissCombo = 0;
 
@@ -2536,16 +2611,12 @@
     ctx.restore();
   }
 
-  // ==========================================
-  // 🚗 繪製「沙」斯拉飛天車（高度還原真實特斯拉 Cybertruck 稜角不鏽鋼車身 + 駕駛座小恐龍）
-  // ==========================================
   function drawTeslaFlyingCar(dx, dy, isDuckingPose, isDead) {
     ctx.save();
 
-    const bgColor = weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7');
+    const bgColor = isXmasMode ? '#0d2b1d' : (weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7'));
     const isAirborne = !dino.isGrounded || isTeslaFlying || isTeslaDescending;
 
-    // 大招起飛時整體機身微仰起飛姿態
     if (isTeslaFlying && gameState === 'PLAYING') {
       const remainMs = teslaFlyEndTime - Date.now();
       if (remainMs < 1100 && Math.floor(frameCount / 4) % 2 === 0) {
@@ -2560,16 +2631,13 @@
       ctx.translate(-(dx + 26), -(dy + 26));
     }
 
-    // 蹲下低趴競速模式（高度壓低至 184 附近，完整避開高飛翼龍）
     const carBaseY = isDuckingPose ? 186 : dy + 16;
     const roofPeakY = isDuckingPose ? 179 : dy + 5;
     const carLeft = dx - 6;
     const carWidth = 62;
 
-    // 1. 大招噴火起飛火焰（車尾與車底熊熊烈焰）
     if ((isTeslaFlying || isTeslaDescending) && gameState === 'PLAYING') {
       const flameLen = isTeslaFlying ? (18 + Math.random() * 14) : (8 + Math.random() * 6);
-      // 車尾主推進噴火
       ctx.fillStyle = '#ff1744';
       ctx.beginPath();
       ctx.moveTo(carLeft + 1, carBaseY + 6);
@@ -2586,7 +2654,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // 車底雙噴嘴垂直火焰
       const downFlame = isTeslaFlying ? (10 + Math.random() * 8) : (5 + Math.random() * 4);
       ctx.fillStyle = '#ff6d00';
       ctx.fillRect(carLeft + 11, carBaseY + 21, 7, downFlame);
@@ -2595,7 +2662,6 @@
       ctx.fillRect(carLeft + 13, carBaseY + 21, 3, downFlame * 0.65);
       ctx.fillRect(carLeft + 43, carBaseY + 21, 3, downFlame * 0.65);
     } else if (!dino.isGrounded && !isDead && gameState === 'PLAYING') {
-      // 2. 一般跳躍時：車底噴出藍色與亮白推進氣流
       const jetLen = 8 + Math.random() * 7;
       ctx.fillStyle = '#00e5ff';
       ctx.fillRect(carLeft + 11, carBaseY + 22, 6, jetLen);
@@ -2605,21 +2671,18 @@
       ctx.fillRect(carLeft + 43, carBaseY + 22, 2, jetLen * 0.65);
     }
 
-    // 3. 坐在「沙」斯拉飛天車開放式座艙裡面的小恐龍
     const dinoSeatX = dx + 13;
     const dinoHeadY = isDuckingPose ? (roofPeakY + 2) : (dy - 1);
-    const dinoColor = isNight ? '#81c784' : '#388e3c';
+    const dinoColor = (isNight || isXmasMode) ? '#81c784' : '#388e3c';
 
-    // 小恐龍身體與駕駛座靠背
     ctx.fillStyle = '#263238';
-    ctx.fillRect(dinoSeatX - 2, dinoHeadY + 10, 5, 11); // 賽車椅背
+    ctx.fillRect(dinoSeatX - 2, dinoHeadY + 10, 5, 11);
 
     ctx.fillStyle = dinoColor;
-    ctx.fillRect(dinoSeatX + 3, dinoHeadY + 11, 13, 10); // 小恐龍上半身
-    ctx.fillRect(dinoSeatX + 5, dinoHeadY, 17, 13);      // 小恐龍頭部
-    ctx.fillRect(dinoSeatX + 8, dinoHeadY + 9, 13, 3);   // 下顎
+    ctx.fillRect(dinoSeatX + 3, dinoHeadY + 11, 13, 10);
+    ctx.fillRect(dinoSeatX + 5, dinoHeadY, 17, 13);
+    ctx.fillRect(dinoSeatX + 8, dinoHeadY + 9, 13, 3);
 
-    // 小恐龍眼睛（戴賽車護目鏡或正常眼神）
     if (isDead) {
       ctx.fillStyle = bgColor;
       ctx.fillRect(dinoSeatX + 8, dinoHeadY + 3, 4, 4);
@@ -2628,31 +2691,26 @@
     } else {
       ctx.fillStyle = bgColor;
       ctx.fillRect(dinoSeatX + 8, dinoHeadY + 3, 3, 3);
-      // 紅色熱血賽車圍巾飄揚
       ctx.fillStyle = '#ff1744';
       ctx.fillRect(dinoSeatX + 3, dinoHeadY + 11, 14, 2);
       const scarfWave = (frameCount % 6 < 3) ? 0 : 2;
       ctx.fillRect(dinoSeatX - 3, dinoHeadY + 10 + scarfWave, 6, 2);
     }
 
-    // 小恐龍雙手握著方向盤
     ctx.fillStyle = dinoColor;
     ctx.fillRect(dinoSeatX + 15, dinoHeadY + 13, 6, 3);
     ctx.fillStyle = '#111111';
-    ctx.fillRect(dinoSeatX + 20, dinoHeadY + 10, 2, 7); // 方向盤
+    ctx.fillRect(dinoSeatX + 20, dinoHeadY + 10, 2, 7);
 
-    // 4. 「沙」斯拉飛天車主體（真實 Cybertruck 冷軋不鏽鋼幾何三角車頂 + 銳利折線車身）
-    // 上半部三角幾何車頂框（後方貨斗蓋 -> 最高點 B 柱 -> 前擋風玻璃斜線）
-    ctx.fillStyle = isNight ? '#b0bec5' : '#90a4ae';
+    ctx.fillStyle = (isNight || isXmasMode) ? '#b0bec5' : '#90a4ae';
     ctx.beginPath();
-    ctx.moveTo(carLeft + 2, carBaseY + 2);               // 車尾貨斗頂端
-    ctx.lineTo(carLeft + 26, roofPeakY);                  // 招牌三角形車頂最高點
-    ctx.lineTo(carLeft + 56, carBaseY + 5);               // 車頭引擎蓋前端
+    ctx.moveTo(carLeft + 2, carBaseY + 2);
+    ctx.lineTo(carLeft + 26, roofPeakY);
+    ctx.lineTo(carLeft + 56, carBaseY + 5);
     ctx.lineTo(carLeft + 2, carBaseY + 5);
     ctx.closePath();
     ctx.fill();
 
-    // 開放式天窗與側窗黑色玻璃框（讓座艙裡的小恐龍清晰可見）
     ctx.fillStyle = 'rgba(28, 38, 46, 0.78)';
     ctx.beginPath();
     ctx.moveTo(carLeft + 18, carBaseY + 4);
@@ -2661,8 +2719,7 @@
     ctx.closePath();
     ctx.fill();
 
-    // 車頂銀色金屬 A 柱 / B 柱外框線條（強化 Cybertruck 幾何折角感）
-    ctx.strokeStyle = isNight ? '#eceff1' : '#455a64';
+    ctx.strokeStyle = (isNight || isXmasMode) ? '#eceff1' : '#455a64';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(carLeft + 2, carBaseY + 2);
@@ -2670,60 +2727,49 @@
     ctx.lineTo(carLeft + 57, carBaseY + 5);
     ctx.stroke();
 
-    // 下半部冷軋不鏽鋼主車身（雙色金屬明暗面）
-    ctx.fillStyle = isNight ? '#cfd8dc' : '#b0bec5';
+    ctx.fillStyle = (isNight || isXmasMode) ? '#cfd8dc' : '#b0bec5';
     ctx.fillRect(carLeft + 1, carBaseY + 4, carWidth - 2, 8);
 
-    ctx.fillStyle = isNight ? '#78909c' : '#607d8b';
+    ctx.fillStyle = (isNight || isXmasMode) ? '#78909c' : '#607d8b';
     ctx.fillRect(carLeft + 2, carBaseY + 12, carWidth - 4, 7);
 
-    // 招牌腰線高光折線
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(carLeft + 2, carBaseY + 4, carWidth - 4, 1.5);
 
-    // 5. 車門上的「沙」斯拉（Tesla）經典 T 字金屬標誌
     const logoX = carLeft + 28;
     const logoY = carBaseY + 7;
-    ctx.fillStyle = isNight ? '#111111' : '#263238';
-    ctx.fillRect(logoX, logoY, 7, 1.5);     // T 字頂橫槓
-    ctx.fillRect(logoX + 2.5, logoY + 1.5, 2, 5.5); // T 字豎槓
+    ctx.fillStyle = (isNight || isXmasMode) ? '#111111' : '#263238';
+    ctx.fillRect(logoX, logoY, 7, 1.5);
+    ctx.fillRect(logoX + 2.5, logoY + 1.5, 2, 5.5);
 
-    // 6. 前後貫穿式 LED 燈條（Cybertruck 最具辨識度的車頭白光 + 車尾紅光）
-    // 車頭日行燈白光 LED 條
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(carLeft + carWidth - 5, carBaseY + 5, 5, 2.5);
     ctx.fillStyle = '#00e5ff';
     ctx.fillRect(carLeft + carWidth - 2, carBaseY + 5, 2, 2.5);
 
-    // 車尾貫穿式紅色 LED 尾燈條
     ctx.fillStyle = '#ff1744';
     ctx.fillRect(carLeft, carBaseY + 3, 4, 3);
 
-    // 7. 梯形越野輪拱與黑化全地形輪胎（空中飛行時輪胎微收起並發出懸浮藍光）
     const wheelY = carBaseY + (isDuckingPose ? 13 : 16);
     const wheelRadius = isDuckingPose ? 5.5 : 6.5;
     const frontWheelX = carLeft + 47;
     const rearWheelX = carLeft + 14;
 
-    // 梯形輪拱護板
     ctx.fillStyle = '#212121';
     ctx.fillRect(rearWheelX - 8, wheelY - 5, 16, 6);
     ctx.fillRect(frontWheelX - 8, wheelY - 5, 16, 6);
 
     [rearWheelX, frontWheelX].forEach(wx => {
-      // 輪胎外圈
       ctx.fillStyle = '#141414';
       ctx.beginPath();
       ctx.arc(wx, wheelY + 2, wheelRadius, 0, Math.PI * 2);
       ctx.fill();
 
-      // 幾何輪框蓋
       ctx.fillStyle = isAirborne ? '#00e5ff' : '#90a4ae';
       ctx.beginPath();
       ctx.arc(wx, wheelY + 2, wheelRadius * 0.48, 0, Math.PI * 2);
       ctx.fill();
 
-      // 輪胎滾動輻條動態
       if (!isDead) {
         const spokeOffset = (frameCount % 4 < 2) ? 0 : 1;
         ctx.fillStyle = '#263238';
@@ -2782,7 +2828,6 @@
         return;
       }
 
-      // 「沙」斯拉飛天車造型專屬渲染
       if (stats.selectedSkin === 'TESLA_CAR') {
         const isDead = gameState === 'GAMEOVER';
         const isDuckPose = this.isDucking && this.isGrounded && !isDead && !isFlyingCheat && !isTeslaFlying && !isTeslaDescending;
@@ -2827,31 +2872,33 @@
       }
 
       const skin = stats.selectedSkin;
-      let color = isNight ? '#e8eaed' : '#535353';
+      let color = (isNight || isXmasMode) ? '#e8eaed' : '#535353';
 
       if (skin === 'CYBER') {
-        color = isNight ? '#00e5ff' : '#0277bd';
+        color = (isNight || isXmasMode) ? '#00e5ff' : '#0277bd';
       } else if (skin === 'GOLDEN') {
-        color = isNight ? '#ffd54f' : '#d49b00';
+        color = (isNight || isXmasMode) ? '#ffd54f' : '#d49b00';
       } else if (skin === 'RAIN_FROG') {
-        color = isNight ? '#69f0ae' : '#2e7d32';
+        color = (isNight || isXmasMode) ? '#69f0ae' : '#2e7d32';
       } else if (skin === 'DUCK_PRO') {
-        color = isNight ? '#b0bec5' : '#263238';
+        color = (isNight || isXmasMode) ? '#b0bec5' : '#263238';
       } else if (skin === 'WIZARD') {
-        color = isNight ? '#b388ff' : '#4a148c';
+        color = (isNight || isXmasMode) ? '#b388ff' : '#4a148c';
       } else if (skin === 'COMBO_KING') {
-        color = isNight ? '#ff6e40' : '#d84315';
+        color = (isNight || isXmasMode) ? '#ff6e40' : '#d84315';
       } else if (skin === 'ASTRONAUT') {
-        color = isNight ? '#ffffff' : '#607d8b';
+        color = (isNight || isXmasMode) ? '#ffffff' : '#607d8b';
       } else if (skin === 'MINER') {
-        color = isNight ? '#d7ccc8' : '#6d4c41';
+        color = (isNight || isXmasMode) ? '#d7ccc8' : '#6d4c41';
       } else if (skin === 'TEACHER') {
-        color = isNight ? '#ce93d8' : '#4a148c';
+        color = (isNight || isXmasMode) ? '#ce93d8' : '#4a148c';
       } else if (skin === 'MISSILE') {
-        color = isNight ? '#a5d6a7' : '#3b5323';
+        color = (isNight || isXmasMode) ? '#a5d6a7' : '#3b5323';
+      } else if (skin === 'XMAS_DINO') {
+        color = (isNight || isXmasMode) ? '#a5d6a7' : '#4caf50';
       }
 
-      const bgColor = weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7');
+      const bgColor = isXmasMode ? '#0d2b1d' : (weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7'));
       const isDead = gameState === 'GAMEOVER';
       ctx.fillStyle = color;
 
@@ -2880,7 +2927,7 @@
       }
 
       if (skin === 'ASTRONAUT' && (!this.isDucking || !this.isGrounded || isDead)) {
-        ctx.fillStyle = isNight ? 'rgba(128, 216, 255, 0.35)' : 'rgba(3, 169, 244, 0.25)';
+        ctx.fillStyle = (isNight || isXmasMode) ? 'rgba(128, 216, 255, 0.35)' : 'rgba(3, 169, 244, 0.25)';
         ctx.fillRect(this.x + 20, this.y - 3, 26, 23);
         ctx.fillStyle = color;
       }
@@ -2889,6 +2936,16 @@
         const dy = 184;
         ctx.fillRect(this.x, dy + 10, 52, 16);
         ctx.fillRect(this.x + 36, dy + 4, 20, 12);
+
+        // 🎅 聖誕小恐龍蹲下時的紅色毛衣
+        if (skin === 'XMAS_DINO') {
+          ctx.fillStyle = '#d32f2f';
+          ctx.fillRect(this.x + 12, dy + 10, 24, 15);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(this.x + 12, dy + 22, 24, 3);
+          ctx.fillRect(this.x + 34, dy + 10, 2, 15);
+        }
+
         ctx.fillStyle = bgColor;
         ctx.fillRect(this.x + 50, dy + 6, 2, 2);
 
@@ -2916,6 +2973,15 @@
         } else if (skin === 'MISSILE') {
           ctx.fillStyle = '#ff1744';
           ctx.fillRect(this.x + 49, dy + 5, 5, 3);
+        } else if (skin === 'XMAS_DINO') {
+          // 蹲下時的聖誕帽
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(this.x + 35, dy + 1, 22, 3);
+          ctx.fillStyle = '#d32f2f';
+          ctx.fillRect(this.x + 37, dy - 4, 14, 5);
+          ctx.fillRect(this.x + 32, dy - 6, 8, 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(this.x + 28, dy - 5, 5, 5);
         }
 
         ctx.fillStyle = color;
@@ -2988,7 +3054,7 @@
         }
 
         if (skin === 'GENTLEMAN') {
-          ctx.fillStyle = isNight ? '#ffd54f' : '#212121';
+          ctx.fillStyle = (isNight || isXmasMode) ? '#ffd54f' : '#212121';
           ctx.fillRect(dx + 22, dy - 3, 20, 3);
           ctx.fillRect(dx + 26, dy - 12, 12, 9);
         } else if (skin === 'WIZARD') {
@@ -3036,6 +3102,16 @@
           ctx.fillRect(dx + 22, dy - 6, 18, 3);
           ctx.fillStyle = '#ffd54f';
           ctx.fillRect(dx + 36, dy - 4, 3, 2);
+        } else if (skin === 'XMAS_DINO') {
+          // 🎅 戴著聖誕帽
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(dx + 20, dy - 4, 24, 4); // 帽沿白毛
+          ctx.fillStyle = '#d32f2f';
+          ctx.fillRect(dx + 22, dy - 10, 18, 6);
+          ctx.fillRect(dx + 24, dy - 15, 11, 5);
+          ctx.fillRect(dx + 20, dy - 17, 7, 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(dx + 15, dy - 15, 6, 6); // 帽尾白球
         }
 
         ctx.fillStyle = color;
@@ -3064,6 +3140,19 @@
           drawTeacherPointer(dx + 33, dy + 24);
         } else if (skin === 'MISSILE') {
           drawMissileBackpackAndTrigger(dx, dy, false);
+        } else if (skin === 'XMAS_DINO') {
+          // 🎅 穿著紅衣（聖誕老人裝）
+          ctx.fillStyle = '#d32f2f';
+          ctx.fillRect(dx + 10, dy + 16, 20, 18); // 紅色上衣主體
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(dx + 10, dy + 16, 20, 2); // 領口白毛邊
+          ctx.fillRect(dx + 19, dy + 18, 3, 13); // 正中央白毛邊
+          ctx.fillRect(dx + 10, dy + 31, 20, 3); // 下擺白毛邊
+          // 黑色腰帶與金色皮帶扣
+          ctx.fillStyle = '#212121';
+          ctx.fillRect(dx + 10, dy + 26, 20, 3);
+          ctx.fillStyle = '#ffd54f';
+          ctx.fillRect(dx + 18, dy + 26, 5, 3);
         }
 
         ctx.fillStyle = color;
@@ -3087,7 +3176,6 @@
     },
     jump() {
       if (isFlyingCheat || isDigging || isTeslaFlying || isTeslaDescending) return;
-      // 紳士恐龍可二段跳（最多 2 次），其他造型（含沙斯拉飛天車）最多 1 次，且跳躍高度與長度與一般小恐龍完全一致
       const maxJumps = stats.selectedSkin === 'GENTLEMAN' ? 2 : 1;
       if (this.isGrounded) {
         this.jumpCount = 0;
@@ -3134,12 +3222,11 @@
       }
     },
     update() {
-      // 「沙」斯拉飛天車專屬狀態更新（起飛 5 秒噴火 + 平穩降落回地面，全程碰撞無敵）
       if (isTeslaFlying) {
         const remainMs = teslaFlyEndTime - Date.now();
         if (remainMs <= 0) {
           isTeslaFlying = false;
-          isTeslaDescending = true; // 進入安全降落階段，降落過程撞到鳥和仙人掌依然不算
+          isTeslaDescending = true;
           this.velocityY = 0;
           updateSkinSkillButtonUI();
         } else {
@@ -3161,7 +3248,6 @@
       }
 
       if (isTeslaDescending) {
-        // 平穩降落回地面（速度適中，讓玩家看清楚降落過程，期間撞到鳥或仙人掌完全不算）
         this.y += 4.6;
         this.velocityY = 0;
         this.isGrounded = false;
@@ -3174,7 +3260,6 @@
           this.isGrounded = true;
           this.jumpCount = 0;
           isTeslaDescending = false;
-          // 著地後再給予極短暫 0.35 秒緩衝，避免剛好踩在仙人掌正上方瞬間落地的極端情況
           landingGraceEndTime = Date.now() + 350;
           spawnFloatingText('🛬 沙斯拉安全著陸！', this.x, 130, '#80d8ff');
         }
@@ -3183,7 +3268,6 @@
       }
 
       if (stats.selectedSkin === 'TESLA_CAR') {
-        // 一般跳躍在空中時持續產生車底噴氣氣流粒子
         if (!this.isGrounded && gameState === 'PLAYING' && frameCount % 2 === 0) {
           spawnTeslaJumpJet(this.x, this.y);
         }
@@ -3353,6 +3437,62 @@
   }
 
   function drawCactus(obs) {
+    // 🎄 開啟聖誕節惡搞版：小仙人掌變小聖誕樹、大仙人掌變大聖誕樹
+    if (isXmasMode) {
+      const isBig = obs.count >= 2;
+      const blink = Math.floor(frameCount / 14) % 2 === 0;
+      for (let c = 0; c < obs.count; c++) {
+        const cx = obs.x + c * 16;
+        const baseBottom = obs.y + obs.height; // 210
+
+        if (!isBig) {
+          // 🌲 小聖誕樹
+          ctx.fillStyle = '#6d4c41';
+          ctx.fillRect(cx + 6, baseBottom - 6, 4, 6);
+          ctx.fillStyle = '#2e7d32';
+          ctx.fillRect(cx + 1, baseBottom - 14, 14, 8);
+          ctx.fillStyle = '#388e3c';
+          ctx.fillRect(cx + 3, baseBottom - 22, 10, 8);
+          ctx.fillStyle = '#4caf50';
+          ctx.fillRect(cx + 5, baseBottom - 29, 6, 7);
+          // 頂端小星星
+          ctx.fillStyle = '#ffd54f';
+          ctx.fillRect(cx + 6, baseBottom - 33, 4, 4);
+          // 彩色燈球
+          ctx.fillStyle = blink ? '#ff1744' : '#ffd54f';
+          ctx.fillRect(cx + 4, baseBottom - 12, 2, 2);
+          ctx.fillStyle = blink ? '#40c4ff' : '#ff1744';
+          ctx.fillRect(cx + 10, baseBottom - 18, 2, 2);
+        } else {
+          // 🎄 大聖誕樹
+          ctx.fillStyle = '#5d4037';
+          ctx.fillRect(cx + 5, baseBottom - 8, 6, 8);
+          ctx.fillStyle = '#1b5e20';
+          ctx.fillRect(cx - 1, baseBottom - 17, 18, 9);
+          ctx.fillStyle = '#2e7d32';
+          ctx.fillRect(cx + 1, baseBottom - 26, 14, 9);
+          ctx.fillStyle = '#388e3c';
+          ctx.fillRect(cx + 3, baseBottom - 34, 10, 8);
+          ctx.fillStyle = '#4caf50';
+          ctx.fillRect(cx + 5, baseBottom - 41, 6, 7);
+          // 頂端大星星
+          ctx.fillStyle = '#ffeb3b';
+          ctx.fillRect(cx + 6, baseBottom - 46, 4, 5);
+          ctx.fillRect(cx + 5, baseBottom - 44, 6, 2);
+          // 閃爍裝飾彩球
+          ctx.fillStyle = blink ? '#ff1744' : '#ffd54f';
+          ctx.fillRect(cx + 2, baseBottom - 14, 2, 2);
+          ctx.fillRect(cx + 11, baseBottom - 23, 2, 2);
+          ctx.fillStyle = blink ? '#00e5ff' : '#ff4081';
+          ctx.fillRect(cx + 9, baseBottom - 12, 2, 2);
+          ctx.fillRect(cx + 4, baseBottom - 29, 2, 2);
+          ctx.fillStyle = '#ffd54f';
+          ctx.fillRect(cx + 6, baseBottom - 20, 2, 2);
+        }
+      }
+      return;
+    }
+
     ctx.fillStyle = isNight ? '#e8eaed' : '#535353';
     for (let c = 0; c < obs.count; c++) {
       const cx = obs.x + c * 16;
@@ -3366,6 +3506,53 @@
   }
 
   function drawBird(obs) {
+    // 🛷 開啟聖誕節惡搞版：飛鳥變成雪橇
+    if (isXmasMode) {
+      const bx = obs.x;
+      const hover = Math.sin(frameCount * 0.25 + obs.x * 0.05) * 2;
+      const by = obs.y + hover;
+
+      // 金色雪橇滑橇底座
+      ctx.fillStyle = '#ffd54f';
+      ctx.fillRect(bx + 2, by + 22, 34, 3);
+      ctx.fillRect(bx, by + 18, 3, 5);      // 前方翹起弧度
+      ctx.fillRect(bx + 2, by + 16, 3, 3);
+      ctx.fillRect(bx + 10, by + 18, 3, 4); // 支撐柱
+      ctx.fillRect(bx + 27, by + 18, 3, 4);
+
+      // 紅色雪橇車身
+      ctx.fillStyle = '#d32f2f';
+      ctx.fillRect(bx + 6, by + 11, 28, 8);
+      ctx.fillRect(bx + 4, by + 8, 6, 4);
+      ctx.fillRect(bx + 28, by + 6, 7, 6);  // 後方靠背
+
+      // 金色邊飾條
+      ctx.fillStyle = '#ffeb3b';
+      ctx.fillRect(bx + 6, by + 11, 28, 2);
+
+      // 雪橇上的禮物袋與禮物盒
+      ctx.fillStyle = '#2e7d32';
+      ctx.fillRect(bx + 14, by + 4, 8, 7);
+      ctx.fillStyle = '#ffd54f';
+      ctx.fillRect(bx + 17, by + 4, 2, 7);
+
+      ctx.fillStyle = '#1e88e5';
+      ctx.fillRect(bx + 22, by + 5, 6, 6);
+      ctx.fillStyle = '#ff1744';
+      ctx.fillRect(bx + 24, by + 5, 2, 6);
+
+      // 前方飛翔拖尾星光
+      ctx.fillStyle = 'rgba(255, 235, 59, 0.8)';
+      if (frameCount % 6 < 3) {
+        ctx.fillRect(bx + 36, by + 14, 4, 2);
+        ctx.fillRect(bx + 40, by + 10, 3, 2);
+      } else {
+        ctx.fillRect(bx + 37, by + 11, 4, 2);
+        ctx.fillRect(bx + 39, by + 16, 3, 2);
+      }
+      return;
+    }
+
     ctx.fillStyle = isNight ? '#e8eaed' : '#535353';
     const bx = obs.x;
     const by = obs.y;
@@ -3544,6 +3731,7 @@
     flyEndTime = 0;
     landingGraceEndTime = 0;
     usedCheatThisRun = false;
+    hasUsedAdReviveThisRun = false;
     boostMultiplier = 1.0;
     screenShake = 0;
     sonicFlashAlpha = 0;
@@ -3558,6 +3746,7 @@
     weather = 'CLEAR';
     isNight = false;
     document.body.classList.remove('night', 'meteor-mode');
+    updateXmasModeUI();
     updateCheatButtonUI();
     updateSkinSkillButtonUI();
   }
@@ -3569,7 +3758,6 @@
   }
 
   function checkCollision(dinoObj, obs) {
-    // 沙斯拉飛天車起飛 5 秒或降落過程中撞到鳥和仙人掌完全不算
     if (isFlyingCheat || isDigging || isTeslaFlying || isTeslaDescending || Date.now() < landingGraceEndTime) return false;
 
     const dinoHitbox = getDinoHitbox(dinoObj);
@@ -3676,6 +3864,21 @@
 
   function update() {
     frameCount++;
+
+    // ❄️ 聖誕節飄雪動畫更新
+    if (isXmasMode) {
+      snowFlakes.forEach(sf => {
+        sf.y += sf.speedY;
+        sf.x += sf.drift - (gameState === 'PLAYING' ? currentSpeed * 0.25 : 0);
+        if (sf.y > groundOffset) {
+          sf.y = -4;
+          sf.x = Math.random() * (canvas.width + 60);
+        }
+        if (sf.x < -10) {
+          sf.x = canvas.width + 10;
+        }
+      });
+    }
 
     if (screenShake > 0) {
       screenShake = Math.max(0, screenShake - 0.8);
@@ -3996,8 +4199,8 @@
 
     ctx.clearRect(-20, -20, canvas.width + 40, canvas.height + 40);
 
-    const themeColor = isNight ? '#e8eaed' : '#535353';
-    const bgColor = weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7');
+    const themeColor = (isNight || isXmasMode) ? '#e8eaed' : '#535353';
+    const bgColor = isXmasMode ? '#0d2b1d' : (weather === 'VOLCANO' ? '#2b1818' : (isNight ? '#202124' : '#f7f7f7'));
 
     if (isNagging && gameState === 'PLAYING') {
       ctx.fillStyle = 'rgba(171, 71, 188, 0.08)';
@@ -4014,7 +4217,7 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
-    if (isNight) {
+    if (isNight || isXmasMode) {
       ctx.fillStyle = '#e8eaed';
       stars.forEach(s => ctx.fillRect(s.x, s.y, s.size, s.size));
       ctx.fillRect(680, 40, 20, 20);
@@ -4033,15 +4236,23 @@
     drawCityBackground();
     clouds.forEach(cloud => drawCloud(cloud));
 
+    // ❄️ 聖誕節飄雪粒子
+    if (isXmasMode) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      snowFlakes.forEach(sf => {
+        ctx.fillRect(sf.x, sf.y, sf.size, sf.size);
+      });
+    }
+
     speedLines.forEach(sl => {
-      ctx.fillStyle = isNight
+      ctx.fillStyle = (isNight || isXmasMode)
         ? `rgba(0, 229, 255, ${sl.alpha})`
         : `rgba(255, 109, 0, ${sl.alpha})`;
       ctx.fillRect(sl.x, sl.y, sl.len, 2);
     });
 
     if (weather === 'RAIN') {
-      ctx.fillStyle = isNight ? 'rgba(128, 216, 255, 0.5)' : 'rgba(83, 83, 83, 0.45)';
+      ctx.fillStyle = (isNight || isXmasMode) ? 'rgba(128, 216, 255, 0.5)' : 'rgba(83, 83, 83, 0.45)';
       rainDrops.forEach(r => {
         ctx.fillRect(r.x, r.y, 1.5, r.len);
       });
@@ -4115,12 +4326,12 @@
       ctx.globalAlpha = Math.max(0, nb.life);
       ctx.font = 'bold 12px "Courier New", monospace';
       const tw = ctx.measureText(nb.text).width;
-      ctx.fillStyle = isNight ? '#4a148c' : '#f3e5f5';
+      ctx.fillStyle = (isNight || isXmasMode) ? '#4a148c' : '#f3e5f5';
       ctx.fillRect(nb.x - 4, nb.y - 13, tw + 8, 17);
       ctx.strokeStyle = '#ab47bc';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(nb.x - 4, nb.y - 13, tw + 8, 17);
-      ctx.fillStyle = isNight ? '#f3e5f5' : '#4a148c';
+      ctx.fillStyle = (isNight || isXmasMode) ? '#f3e5f5' : '#4a148c';
       ctx.fillText(nb.text, nb.x, nb.y);
       ctx.restore();
     });
@@ -4189,14 +4400,14 @@
     const displayHigh = String(Math.floor(highScore)).padStart(5, '0');
     ctx.fillText(`HI ${displayHigh}  ${displayScore}`, canvas.width - 190, 32);
 
-    ctx.fillStyle = isNight ? '#ffd54f' : '#d48806';
+    ctx.fillStyle = (isNight || isXmasMode) ? '#ffd54f' : '#d48806';
     ctx.font = 'bold 13px "Courier New", monospace';
     ctx.fillText(`🪙 本局 +${runCoins}  (總計 ${stats.totalCoins || 0})`, canvas.width - 210, 52);
 
     ctx.fillStyle = themeColor;
     ctx.font = 'bold 12px "Courier New", monospace';
     const weatherLabels = {
-      CLEAR: '☀️ 晴朗城市',
+      CLEAR: isXmasMode ? '🎄 聖誕雪景' : '☀️ 晴朗城市',
       RAIN: '⛈️ 像素雷雨',
       METEOR_SHOWER: '☄️ 流星雨之夜',
       VOLCANO: '🌋 火山隕石雨'
@@ -4205,7 +4416,7 @@
 
     let infoLineY = 43;
     if (stats.selectedSkin === 'GENTLEMAN' && gameState === 'PLAYING' && !isFlyingCheat) {
-      ctx.fillStyle = isNight ? '#ffd54f' : '#b26a00';
+      ctx.fillStyle = (isNight || isXmasMode) ? '#ffd54f' : '#b26a00';
       const jumpsLeft = Math.max(0, 2 - dino.jumpCount);
       ctx.fillText(`🎩 紳士二段跳：剩餘 ${jumpsLeft} 次`, 15, infoLineY - 1);
       infoLineY += 16;
@@ -4219,7 +4430,7 @@
       ctx.fillText('🚗🔥 沙斯拉噴火起飛（無敵）', 172, infoLineY - 1);
       infoLineY += 16;
     } else if (isTeslaDescending && gameState === 'PLAYING') {
-      ctx.fillStyle = isNight ? '#80d8ff' : '#0277bd';
+      ctx.fillStyle = (isNight || isXmasMode) ? '#80d8ff' : '#0277bd';
       ctx.fillText('🛬 沙斯拉安全降落中（無敵保護）', 15, infoLineY - 1);
       infoLineY += 16;
     }
